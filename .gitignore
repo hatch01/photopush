@@ -5,24 +5,44 @@
 # Pubspec overrides
 pubspec_overrides.yaml
 
-# Agents
-.dart_skills/
-.agents/
-.claude/
-.gemini/
-.cursor/
-.vscode/mcp.json
-.codex/
-.mcp.json
+# Flutter / Dart
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
 
-# Serverpod Cloud CLI
-.scloud/
+# IDE & Editor
+.idea/
+*.iml
+*.ipr
+*.iws
+.metadata
+
+# Direnv & Nix build results
 /.direnv
-
-# Nix build results
 result
 result-*
 !flake.lock
 
-# serverpod_cli unpacked into the dev shell by the flake
-.serverpod-cli/
+# Android build artifacts
+**/android/.gradle/
+**/android/**/build/
+**/android/local.properties
+**/android/captures/
+**/android/**/GeneratedPluginRegistrant.java
+
+# iOS / macOS build artifacts
+**/ios/**/Pods/
+**/ios/**/.symlinks/
+**/ios/**/profile
+**/ios/**/xcuserdata/
+**/ios/**/DerivedData/
+**/macos/**/Pods/
+**/macos/**/.symlinks/
+**/macos/**/xcuserdata/
+**/macos/**/DerivedData/
+macos/Flutter/ephemeral/
+ios/Flutter/ephemeral/
+linux/flutter/ephemeral/
+windows/flutter/ephemeral/
