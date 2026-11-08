@@ -15,11 +15,13 @@ class PhotoSlideView extends StatefulWidget {
     required this.slide,
     required this.controller,
     required this.onToggleComment,
+    this.onTapBackground,
   });
 
   final Slide slide;
   final AlbumDetailController controller;
   final VoidCallback onToggleComment;
+  final VoidCallback? onTapBackground;
 
   @override
   State<PhotoSlideView> createState() => _PhotoSlideViewState();
@@ -27,11 +29,43 @@ class PhotoSlideView extends StatefulWidget {
 
 class _PhotoSlideViewState extends State<PhotoSlideView> {
   bool _pinsVisible = true;
+  final TransformationController _transformationController =
+      TransformationController();
+  TapDownDetails? _doubleTapDetails;
+
+  @override
+  void dispose() {
+    _transformationController.dispose();
+    super.dispose();
+  }
+
+  void _handleDoubleTapDown(TapDownDetails details) {
+    _doubleTapDetails = details;
+  }
+
+  void _handleDoubleTap() {
+    if (_transformationController.value != Matrix4.identity()) {
+      _transformationController.value = Matrix4.identity();
+    } else {
+      final position = _doubleTapDetails?.localPosition ?? Offset.zero;
+      _transformationController.value = Matrix4.identity()
+        // ignore: deprecated_member_use
+        ..translate(-position.dx * 1.5, -position.dy * 1.5)
+        // ignore: deprecated_member_use
+        ..scale(2.5);
+    }
+  }
 
   Future<void> _handleImageTap(
     TapUpDetails details,
     BoxConstraints constraints,
   ) async {
+    // No pin placement while zoomed in, to avoid coordinate offsets.
+    if (_transformationController.value != Matrix4.identity()) {
+      widget.onTapBackground?.call();
+      return;
+    }
+
     final x = details.localPosition.dx / constraints.maxWidth;
     final y = details.localPosition.dy / constraints.maxHeight;
 
@@ -98,41 +132,50 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
 
               if (file != null && file.existsSync()) {
                 return Center(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTapUp: (details) =>
-                            _handleImageTap(details, constraints),
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            // The image sizes itself to fit the constraints while maintaining aspect ratio.
-                            // The Stack shrink-wraps it, giving us the exact painted dimensions.
-                            Image.file(file, fit: BoxFit.contain),
+                  child: GestureDetector(
+                    onDoubleTapDown: _handleDoubleTapDown,
+                    onDoubleTap: _handleDoubleTap,
+                    child: InteractiveViewer(
+                      transformationController: _transformationController,
+                      minScale: 1.0,
+                      maxScale: 6.0,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          return GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTapUp: (details) =>
+                                _handleImageTap(details, constraints),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                // The image sizes itself to fit the constraints while maintaining aspect ratio.
+                                // The Stack shrink-wraps it, giving us the exact painted dimensions.
+                                Image.file(file, fit: BoxFit.contain),
 
-                            if (_pinsVisible)
-                              ...widget.slide.pins.map((pin) {
-                                return Positioned(
-                                  left:
-                                      (pin.x * constraints.maxWidth) -
-                                      (16.0 * pin.size),
-                                  top:
-                                      (pin.y * constraints.maxHeight) -
-                                      (32.0 * pin.size),
-                                  child: GestureDetector(
-                                    onLongPress: () => _openPinEditor(pin),
-                                    child: PinView(
-                                      pin: pin,
-                                      onTap: () => _handlePinTap(pin),
-                                    ),
-                                  ),
-                                );
-                              }),
-                          ],
-                        ),
-                      );
-                    },
+                                if (_pinsVisible)
+                                  ...widget.slide.pins.map((pin) {
+                                    return Positioned(
+                                      left:
+                                          (pin.x * constraints.maxWidth) -
+                                          (16.0 * pin.size),
+                                      top:
+                                          (pin.y * constraints.maxHeight) -
+                                          (32.0 * pin.size),
+                                      child: GestureDetector(
+                                        onLongPress: () => _openPinEditor(pin),
+                                        child: PinView(
+                                          pin: pin,
+                                          onTap: () => _handlePinTap(pin),
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
                   ),
                 );
               }
@@ -165,6 +208,18 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
+                      ),
+                      const SizedBox(height: 16),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          await widget.controller.reassociateImage(
+                            widget.slide.id,
+                            fromCamera: false,
+                            storeInApp: widget.slide.image?.isInternal ?? true,
+                          );
+                        },
+                        icon: const Icon(Icons.image_search_rounded),
+                        label: const Text('Réassocier une image'),
                       ),
                     ],
                   ),
