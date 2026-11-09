@@ -124,15 +124,16 @@ void main() {
 
       expect(find.text('Slide to delete'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.delete_outline));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Supprimer'));
+      await tester.pumpAndSettle();
 
       expect(find.text('Supprimer la diapositive'), findsOneWidget);
 
       await tester.tap(find.text('Supprimer').last);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
 
       expect(find.text('Slide to delete'), findsNothing);
       expect(find.text('Album vide'), findsOneWidget);
