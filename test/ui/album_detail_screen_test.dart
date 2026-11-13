@@ -51,7 +51,11 @@ void main() {
     Future<void> pumpScreen(WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          home: AlbumDetailScreen(album: album, controller: controller),
+          home: AlbumDetailScreen(
+            album: album,
+            controller: controller,
+            settingsController: settingsController,
+          ),
         ),
       );
       await tester.pump();
