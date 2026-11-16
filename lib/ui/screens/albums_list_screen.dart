@@ -346,6 +346,11 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
                   },
                 )
               else ...[
+                IconButton(
+                  icon: const Icon(Icons.add),
+                  tooltip: l10n.albumsNewAlbum,
+                  onPressed: _handleCreateAlbum,
+                ),
                 if (_controller.allAlbums.isNotEmpty)
                   IconButton(
                     icon: const Icon(Icons.search),
