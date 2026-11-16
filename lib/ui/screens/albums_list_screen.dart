@@ -11,6 +11,7 @@ import '../widgets/rename_album_dialog.dart';
 import 'album_detail_screen.dart';
 import 'file_manager_screen.dart';
 import 'settings_screen.dart';
+import '../../l10n/l10n.dart';
 
 class AlbumsListScreen extends StatefulWidget {
   const AlbumsListScreen({
@@ -63,7 +64,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Album "${album.name}" créé avec succès !'),
+              content: Text(context.l10n.albumsCreated(album.name)),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -72,7 +73,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Erreur lors de la création : $e'),
+              content: Text(context.l10n.albumsCreateError('$e')),
               backgroundColor: Theme.of(context).colorScheme.error,
               behavior: SnackBarBehavior.floating,
             ),
@@ -99,7 +100,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Album renommé en "$newName".'),
+              content: Text(context.l10n.albumsRenamed(newName)),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -108,7 +109,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Erreur lors du renommage : $e'),
+              content: Text(context.l10n.albumsRenameError('$e')),
               backgroundColor: Theme.of(context).colorScheme.error,
               behavior: SnackBarBehavior.floating,
             ),
@@ -124,7 +125,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Album dupliqué : "${copy.name}".'),
+            content: Text(context.l10n.albumsDuplicated(copy.name)),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -133,7 +134,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur lors de la duplication : $e'),
+            content: Text(context.l10n.albumsDuplicateError('$e')),
             backgroundColor: Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -154,7 +155,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Album "$albumName" supprimé.'),
+              content: Text(context.l10n.albumsDeleted(albumName)),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -163,7 +164,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Erreur lors de la suppression : $e'),
+              content: Text(context.l10n.albumsDeleteError('$e')),
               backgroundColor: Theme.of(context).colorScheme.error,
               behavior: SnackBarBehavior.floating,
             ),
@@ -177,30 +178,26 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
     try {
       final archiveService = ArchiveService(_controller.storageService);
       final shareService = const ShareService();
+      final shareText = context.l10n.albumsExportShareText(albumName);
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Préparation de l\'archive en cours...'),
-            duration: Duration(seconds: 1),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.albumsExportPreparing),
+          duration: const Duration(seconds: 1),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
 
       final archiveFile = await archiveService.createArchive(albumName);
 
-      await shareService.shareFile(
-        archiveFile,
-        text: 'Voici mon album PhotoPush : $albumName',
-      );
+      await shareService.shareFile(archiveFile, text: shareText);
 
       // The temporary file will be cleaned up by the OS later
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur lors de l\'exportation : $e'),
+            content: Text(context.l10n.albumsExportError('$e')),
             backgroundColor: Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -219,8 +216,8 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Importation en cours...'),
+          SnackBar(
+            content: Text(context.l10n.albumsImporting),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -235,14 +232,13 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
             context: context,
             builder: (ctx) {
               final textController = TextEditingController();
+              final l10n = ctx.l10n;
               return AlertDialog(
-                title: const Text('Conflit de nom'),
+                title: Text(l10n.albumsImportConflictTitle),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'Un album avec ce nom existe déjà. Veuillez saisir un nouveau nom pour importer cette copie :',
-                    ),
+                    Text(l10n.albumsImportConflictBody),
                     const SizedBox(height: 16),
                     TextField(
                       controller: textController,
@@ -255,12 +251,12 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(ctx).pop(null),
-                    child: const Text('Annuler'),
+                    child: Text(l10n.commonCancel),
                   ),
                   FilledButton(
                     onPressed: () =>
                         Navigator.of(ctx).pop(textController.text.trim()),
-                    child: const Text('Importer'),
+                    child: Text(l10n.commonImport),
                   ),
                 ],
               );
@@ -282,7 +278,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
           ScaffoldMessenger.of(context).hideCurrentSnackBar();
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Album "$importedName" importé avec succès !'),
+              content: Text(context.l10n.albumsImported(importedName)),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -293,9 +289,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text(
-              'Erreur : l\'archive est invalide ou corrompue.',
-            ),
+            content: Text(context.l10n.albumsImportInvalid),
             backgroundColor: Theme.of(context).colorScheme.error,
             behavior: SnackBarBehavior.floating,
           ),
@@ -308,6 +302,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -321,7 +316,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
                     controller: _searchController,
                     autofocus: true,
                     decoration: InputDecoration(
-                      hintText: 'Rechercher un album...',
+                      hintText: l10n.albumsSearchHint,
                       border: InputBorder.none,
                       hintStyle: TextStyle(
                         color: colorScheme.onSurface.withValues(alpha: 0.6),
@@ -329,11 +324,11 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
                     ),
                     onChanged: (val) => _controller.setSearchQuery(val),
                   )
-                : const Row(
+                : Row(
                     children: [
                       Text(
-                        'PhotoPush',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        l10n.appTitle,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ],
                   ),
@@ -341,7 +336,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
               if (_isSearchOpen)
                 IconButton(
                   icon: const Icon(Icons.close),
-                  tooltip: 'Fermer la recherche',
+                  tooltip: l10n.albumsCloseSearch,
                   onPressed: () {
                     setState(() {
                       _isSearchOpen = false;
@@ -354,19 +349,19 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
                 if (_controller.allAlbums.isNotEmpty)
                   IconButton(
                     icon: const Icon(Icons.search),
-                    tooltip: 'Rechercher',
+                    tooltip: l10n.albumsSearch,
                     onPressed: () {
                       setState(() => _isSearchOpen = true);
                     },
                   ),
                 IconButton(
                   icon: const Icon(Icons.file_download_outlined),
-                  tooltip: 'Importer un album',
+                  tooltip: l10n.albumsImport,
                   onPressed: _handleImportAlbum,
                 ),
                 IconButton(
                   icon: const Icon(Icons.storage_outlined),
-                  tooltip: 'Gestion des fichiers',
+                  tooltip: l10n.albumsFileManager,
                   onPressed: () {
                     Navigator.of(context)
                         .push(
@@ -383,7 +378,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.settings_outlined),
-                  tooltip: 'Paramètres',
+                  tooltip: l10n.albumsSettings,
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -404,7 +399,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
           floatingActionButton: FloatingActionButton.extended(
             onPressed: _handleCreateAlbum,
             icon: const Icon(Icons.add),
-            label: const Text('Nouvel album'),
+            label: Text(l10n.albumsNewAlbum),
           ),
         );
       },
@@ -429,11 +424,14 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
                 color: Theme.of(context).colorScheme.error,
               ),
               const SizedBox(height: 16),
-              Text(_controller.errorMessage!, textAlign: TextAlign.center),
+              Text(
+                context.l10n.albumsLoadError(_controller.errorMessage!),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => _controller.loadAlbums(),
-                child: const Text('Réessayer'),
+                child: Text(context.l10n.commonRetry),
               ),
             ],
           ),
@@ -453,7 +451,7 @@ class _AlbumsListScreenState extends State<AlbumsListScreen> {
             const Icon(Icons.search_off, size: 64, color: Colors.grey),
             const SizedBox(height: 16),
             Text(
-              'Aucun album trouvé pour "${_searchController.text}"',
+              context.l10n.albumsNoSearchResults(_searchController.text),
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ],

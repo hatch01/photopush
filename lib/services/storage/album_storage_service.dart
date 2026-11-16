@@ -416,10 +416,10 @@ class AlbumStorageService {
   }
 
   Future<String> _generateUniqueDuplicateName(String originalName) async {
-    var candidate = '$originalName (copie)';
+    var candidate = '$originalName (copy)';
     var counter = 2;
     while (await albumExists(candidate)) {
-      candidate = '$originalName (copie $counter)';
+      candidate = '$originalName (copy $counter)';
       counter++;
     }
     return candidate;

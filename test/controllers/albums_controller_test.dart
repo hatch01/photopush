@@ -71,7 +71,7 @@ void main() {
       expect(controller.allAlbums.length, 2);
       expect(controller.allAlbums.map((a) => a.albumName).toList(), [
         'Vacances',
-        'Vacances (copie)',
+        'Vacances (copy)',
       ]);
     });
 

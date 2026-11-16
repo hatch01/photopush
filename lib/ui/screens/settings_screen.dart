@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../controllers/settings_controller.dart';
+import '../../l10n/l10n.dart';
 import '../../models/models.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -10,45 +11,35 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Paramètres')),
+      appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: AnimatedBuilder(
         animation: controller,
         builder: (context, _) {
           return ListView(
             padding: const EdgeInsets.symmetric(vertical: 16),
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: Text(
-                  'Apparence',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              _SectionHeader(l10n.settingsAppearance),
               ListTile(
-                title: const Text('Thème'),
-                subtitle: const Text('Clair, Sombre ou Système'),
+                title: Text(l10n.settingsTheme),
+                subtitle: Text(l10n.settingsThemeHelp),
                 trailing: DropdownButton<ThemeMode>(
                   value: controller.themeMode,
                   onChanged: controller.updateThemeMode,
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                       value: ThemeMode.system,
-                      child: Text('Système'),
+                      child: Text(l10n.settingsThemeSystem),
                     ),
                     DropdownMenuItem(
                       value: ThemeMode.light,
-                      child: Text('Clair'),
+                      child: Text(l10n.settingsThemeLight),
                     ),
                     DropdownMenuItem(
                       value: ThemeMode.dark,
-                      child: Text('Sombre'),
+                      child: Text(l10n.settingsThemeDark),
                     ),
                   ],
                 ),
@@ -56,41 +47,27 @@ class SettingsScreen extends StatelessWidget {
 
               const Divider(height: 32),
 
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: Text(
-                  'Médias & Stockage',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              _SectionHeader(l10n.settingsMediaStorage),
               SwitchListTile(
-                title: const Text('Sauvegarde automatique'),
-                subtitle: const Text(
-                  'Enregistrer automatiquement après 1.5s d\'inactivité.',
-                ),
+                title: Text(l10n.settingsAutoSave),
+                subtitle: Text(l10n.settingsAutoSaveHelp),
                 value: controller.autoSaveEnabled,
                 onChanged: controller.updateAutoSaveEnabled,
               ),
               ListTile(
-                title: const Text('Import des photos (défaut)'),
-                subtitle: const Text('Stockage en interne ou simple lien.'),
+                title: Text(l10n.settingsImportMode),
+                subtitle: Text(l10n.settingsImportModeHelp),
                 trailing: DropdownButton<ImageStorageType>(
                   value: controller.defaultImageStorage,
                   onChanged: controller.updateDefaultImageStorage,
-                  items: const [
+                  items: [
                     DropdownMenuItem(
                       value: ImageStorageType.internal,
-                      child: Text('Copier (Interne)'),
+                      child: Text(l10n.storageCopy),
                     ),
                     DropdownMenuItem(
                       value: ImageStorageType.gallery,
-                      child: Text('Lien Galerie'),
+                      child: Text(l10n.storageGalleryLink),
                     ),
                   ],
                 ),
@@ -98,21 +75,9 @@ class SettingsScreen extends StatelessWidget {
 
               const Divider(height: 32),
 
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                child: Text(
-                  'Punaises par défaut',
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              _SectionHeader(l10n.settingsPinDefaults),
               ListTile(
-                title: const Text('Couleur par défaut'),
+                title: Text(l10n.settingsPinColor),
                 trailing: DropdownButton<PinColor>(
                   value: controller.defaultPinColor,
                   onChanged: controller.updateDefaultPinColor,
@@ -131,7 +96,7 @@ class SettingsScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text(color.labelFr),
+                          Text(color.label(l10n)),
                         ],
                       ),
                     );
@@ -139,7 +104,7 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
               ListTile(
-                title: const Text('Taille par défaut'),
+                title: Text(l10n.settingsPinSize),
                 trailing: DropdownButton<double>(
                   value: controller.defaultPinSize,
                   onChanged: controller.updateDefaultPinSize,
@@ -155,6 +120,26 @@ class SettingsScreen extends StatelessWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.primary,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../controllers/album_detail_controller.dart';
+import '../../l10n/l10n.dart';
 import '../../models/models.dart';
 import 'pin_editor_dialog.dart';
 import 'pin_view.dart';
@@ -147,6 +148,7 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Stack(
       children: [
@@ -230,7 +232,7 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Image introuvable',
+                        l10n.photoNotFound,
                         style: theme.textTheme.titleLarge?.copyWith(
                           color: colorScheme.error,
                           fontWeight: FontWeight.bold,
@@ -239,8 +241,8 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
                       const SizedBox(height: 8),
                       Text(
                         widget.slide.image?.isGallery == true
-                            ? 'La photo liée à la galerie a été déplacée ou supprimée du téléphone.'
-                            : 'Le fichier image de l\'album est manquant.',
+                            ? l10n.photoNotFoundGallery
+                            : l10n.photoNotFoundInternal,
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
@@ -256,7 +258,7 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
                           );
                         },
                         icon: const Icon(Icons.image_search_rounded),
-                        label: const Text('Réassocier une image'),
+                        label: Text(l10n.photoReassociate),
                       ),
                     ],
                   ),
@@ -289,8 +291,8 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
                   const SizedBox(width: 6),
                   Text(
                     widget.slide.image!.isInternal
-                        ? 'Copie locale'
-                        : 'Lien galerie',
+                        ? l10n.photoStoredLocally
+                        : l10n.photoGalleryLink,
                     style: const TextStyle(color: Colors.white70, fontSize: 11),
                   ),
                 ],
@@ -307,9 +309,7 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
               alpha: 0.8,
             ),
             onPressed: () => setState(() => _pinsVisible = !_pinsVisible),
-            tooltip: _pinsVisible
-                ? 'Masquer les punaises'
-                : 'Afficher les punaises',
+            tooltip: _pinsVisible ? l10n.photoHidePins : l10n.photoShowPins,
             child: Icon(
               _pinsVisible
                   ? Icons.visibility_outlined
@@ -325,7 +325,7 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
             bottom: 16,
             child: ActionChip(
               avatar: const Icon(Icons.notes, size: 18),
-              label: const Text('Lire le commentaire'),
+              label: Text(l10n.photoReadComment),
               onPressed: widget.onToggleComment,
             ),
           ),

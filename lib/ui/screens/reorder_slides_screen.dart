@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/album_detail_controller.dart';
 import '../../models/models.dart';
+import '../../l10n/l10n.dart';
 
 class ReorderSlidesScreen extends StatefulWidget {
   const ReorderSlidesScreen({super.key, required this.controller});
@@ -44,10 +45,7 @@ class _ReorderSlidesScreenState extends State<ReorderSlidesScreen> {
     final slides = _controller.slides;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Réorganiser les diapositives'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text(context.l10n.reorderTitle), centerTitle: true),
       body: ReorderableListView.builder(
         padding: const EdgeInsets.symmetric(vertical: 16),
         itemCount: slides.length,
@@ -121,7 +119,9 @@ class _SlideListTile extends StatelessWidget {
           ),
         ),
         title: Text(
-          slide.title.isNotEmpty ? slide.title : 'Diapositive ${index + 1}',
+          slide.title.isNotEmpty
+              ? slide.title
+              : context.l10n.detailDefaultSlideTitle(index + 1),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.bold),

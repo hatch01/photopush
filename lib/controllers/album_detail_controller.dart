@@ -32,6 +32,10 @@ class AlbumDetailController extends ChangeNotifier {
   bool _showCommentView = false;
   final List<int> _navigationHistory = [];
 
+  /// Builds the default title of a new slide from its 1-based position.
+  /// The UI replaces it with a translated version.
+  String Function(int number) defaultSlideTitle = (n) => 'Slide $n';
+
   Timer? _autoSaveTimer;
 
   @override
@@ -253,7 +257,7 @@ class AlbumDetailController extends ChangeNotifier {
     try {
       final defaultTitle = customTitle?.trim().isNotEmpty == true
           ? customTitle!.trim()
-          : 'Titre ${slides.length + 1}';
+          : defaultSlideTitle(slides.length + 1);
 
       final ImageSource imageSource;
       final shouldStoreInternal =
@@ -331,7 +335,7 @@ class AlbumDetailController extends ChangeNotifier {
     try {
       final defaultTitle = customTitle?.trim().isNotEmpty == true
           ? customTitle!.trim()
-          : 'Titre ${slides.length + 1}';
+          : defaultSlideTitle(slides.length + 1);
 
       final newSlide = Slide(
         type: SlideType.comment,

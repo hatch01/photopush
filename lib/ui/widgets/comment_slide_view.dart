@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/models.dart';
 
 class CommentSlideView extends StatelessWidget {
@@ -16,6 +17,7 @@ class CommentSlideView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
     final text = slide.comment?.trim() ?? '';
     final charCount = text.length;
     final isLong = charCount > 350;
@@ -46,7 +48,7 @@ class CommentSlideView extends StatelessWidget {
                 )
               else
                 Text(
-                  'Aucun texte pour le moment. Touchez pour ajouter un commentaire.',
+                  l10n.commentEmpty,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
                     fontStyle: FontStyle.italic,
@@ -58,7 +60,7 @@ class CommentSlideView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
-                    '$charCount caractères (au-delà de 350 caractères conseillés)',
+                    l10n.commentTooLong(charCount),
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: colorScheme.error,
                       fontWeight: FontWeight.bold,
@@ -68,9 +70,7 @@ class CommentSlideView extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onEditComment,
                 icon: const Icon(Icons.edit_outlined),
-                label: Text(
-                  text.isEmpty ? 'Ajouter un texte' : 'Modifier le commentaire',
-                ),
+                label: Text(text.isEmpty ? l10n.commentAdd : l10n.commentEdit),
               ),
             ],
           ),

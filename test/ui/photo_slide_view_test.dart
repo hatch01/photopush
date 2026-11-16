@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photopush/l10n/app_localizations.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:photopush/controllers/album_detail_controller.dart';
@@ -75,6 +76,8 @@ void main() {
     Future<void> pumpSlide(WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: SizedBox(
               width: 800,
@@ -121,12 +124,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(PinEditorDialog), findsOneWidget);
-      expect(find.text('Éditer la punaise'), findsOneWidget);
+      expect(find.text('Edit pin'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField).last, 'Bulle de texte');
       await tester.pump();
 
-      await tester.tap(find.text('Enregistrer'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
       expect(find.byType(PinView), findsOneWidget);
@@ -177,7 +180,7 @@ void main() {
 
       expect(find.byType(PinEditorDialog), findsOneWidget);
 
-      await tester.tap(find.text('Supprimer'));
+      await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 
       expect(find.byType(PinView), findsNothing);

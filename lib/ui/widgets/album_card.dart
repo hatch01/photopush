@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/albums_controller.dart';
 import '../../services/services.dart';
+import '../../l10n/l10n.dart';
 
 class AlbumCard extends StatelessWidget {
   const AlbumCard({
@@ -37,6 +38,7 @@ class AlbumCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     if (result is AlbumLoadCorrupted) {
       final corrupted = result as AlbumLoadCorrupted;
@@ -86,7 +88,7 @@ class AlbumCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'Supprimer',
+                              l10n.commonDelete,
                               style: TextStyle(color: colorScheme.error),
                             ),
                           ],
@@ -104,7 +106,7 @@ class AlbumCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'Album illisible / corrompu',
+                  l10n.albumCardCorrupted,
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: colorScheme.onError,
                     fontWeight: FontWeight.bold,
@@ -113,7 +115,7 @@ class AlbumCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Fichier album.json invalide',
+                l10n.albumCardCorruptedDetail,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onErrorContainer.withValues(alpha: 0.8),
                 ),
@@ -188,9 +190,7 @@ class AlbumCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              album.slideCount == 1
-                                  ? '1 diapositive'
-                                  : '${album.slideCount} diapositives',
+                              l10n.albumCardSlideCount(album.slideCount),
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
@@ -219,7 +219,7 @@ class AlbumCard extends StatelessWidget {
                     ),
                   ),
                   PopupMenuButton<String>(
-                    tooltip: 'Options de l\'album',
+                    tooltip: l10n.albumCardOptions,
                     icon: const Icon(Icons.more_vert),
                     onSelected: (val) {
                       switch (val) {
@@ -238,33 +238,33 @@ class AlbumCard extends StatelessWidget {
                       }
                     },
                     itemBuilder: (ctx) => [
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'rename',
                         child: Row(
                           children: [
-                            Icon(Icons.edit_outlined),
-                            SizedBox(width: 12),
-                            Expanded(child: Text('Renommer')),
+                            const Icon(Icons.edit_outlined),
+                            const SizedBox(width: 12),
+                            Expanded(child: Text(l10n.albumCardRename)),
                           ],
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'duplicate',
                         child: Row(
                           children: [
-                            Icon(Icons.copy_outlined),
-                            SizedBox(width: 12),
-                            Expanded(child: Text('Dupliquer')),
+                            const Icon(Icons.copy_outlined),
+                            const SizedBox(width: 12),
+                            Expanded(child: Text(l10n.albumCardDuplicate)),
                           ],
                         ),
                       ),
-                      const PopupMenuItem(
+                      PopupMenuItem(
                         value: 'export',
                         child: Row(
                           children: [
-                            Icon(Icons.share_outlined),
-                            SizedBox(width: 12),
-                            Expanded(child: Text('Exporter (.photopush)')),
+                            const Icon(Icons.share_outlined),
+                            const SizedBox(width: 12),
+                            Expanded(child: Text(l10n.albumCardExport)),
                           ],
                         ),
                       ),
@@ -279,7 +279,7 @@ class AlbumCard extends StatelessWidget {
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                'Supprimer',
+                                l10n.commonDelete,
                                 style: TextStyle(color: colorScheme.error),
                               ),
                             ),

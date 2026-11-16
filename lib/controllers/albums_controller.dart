@@ -43,7 +43,7 @@ class AlbumsController extends ChangeNotifier {
     try {
       _allAlbums = await _storageService.loadAllAlbums();
     } catch (e) {
-      _errorMessage = 'Impossible de charger les albums : $e';
+      _errorMessage = '$e';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -63,16 +63,12 @@ class AlbumsController extends ChangeNotifier {
   Future<Album> createAlbum(String name) async {
     final sanitizedName = name.trim();
     if (!Album.isValidName(sanitizedName)) {
-      throw ArgumentError.value(
-        name,
-        'name',
-        'Le nom de l\'album est invalide.',
-      );
+      throw ArgumentError.value(name, 'name', 'Invalid album name.');
     }
 
     final exists = await _storageService.albumExists(sanitizedName);
     if (exists) {
-      throw StateError('Un album avec ce nom existe déjà.');
+      throw StateError('An album with this name already exists.');
     }
 
     final album = Album(name: sanitizedName);

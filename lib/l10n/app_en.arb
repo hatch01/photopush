@@ -1,0 +1,357 @@
+{
+  "@@locale": "en",
+  "appTitle": "PhotoPush",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonDelete": "Delete",
+  "commonRetry": "Retry",
+  "commonRefresh": "Refresh",
+  "commonImport": "Import",
+  "albumsSearchHint": "Search albums...",
+  "albumsCloseSearch": "Close search",
+  "albumsSearch": "Search",
+  "albumsImport": "Import an album",
+  "albumsFileManager": "Storage",
+  "albumsSettings": "Settings",
+  "albumsNewAlbum": "New album",
+  "albumsNoSearchResults": "No album found for \"{query}\"",
+  "@albumsNoSearchResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsCreated": "Album \"{name}\" created.",
+  "@albumsCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsCreateError": "Could not create the album: {error}",
+  "@albumsCreateError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsRenamed": "Album renamed to \"{name}\".",
+  "@albumsRenamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsRenameError": "Could not rename the album: {error}",
+  "@albumsRenameError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsDuplicated": "Album duplicated: \"{name}\".",
+  "@albumsDuplicated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsDuplicateError": "Could not duplicate the album: {error}",
+  "@albumsDuplicateError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsDeleted": "Album \"{name}\" deleted.",
+  "@albumsDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsDeleteError": "Could not delete the album: {error}",
+  "@albumsDeleteError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsExportPreparing": "Preparing the archive...",
+  "albumsExportShareText": "Here is my PhotoPush album: {name}",
+  "@albumsExportShareText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsExportError": "Could not export the album: {error}",
+  "@albumsExportError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsLoadError": "Could not load the albums: {error}",
+  "@albumsLoadError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsImporting": "Importing...",
+  "albumsImportConflictTitle": "Name already taken",
+  "albumsImportConflictBody": "An album with this name already exists. Enter a new name to import this copy:",
+  "albumsImported": "Album \"{name}\" imported.",
+  "@albumsImported": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "albumsImportInvalid": "Error: the archive is invalid or corrupted.",
+  "emptyAlbumsTitle": "No photo albums",
+  "emptyAlbumsBody": "Create your first album to organize your photos, add comments and place interactive pins on them.",
+  "emptyAlbumsCreate": "Create an album",
+  "albumCardSlideCount": "{count, plural, =1{1 slide} other{{count} slides}}",
+  "@albumCardSlideCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "albumCardOptions": "Album options",
+  "albumCardRename": "Rename",
+  "albumCardDuplicate": "Duplicate",
+  "albumCardExport": "Export (.photopush)",
+  "albumCardCorrupted": "Unreadable / corrupted album",
+  "albumCardCorruptedDetail": "Invalid album.json file",
+  "createAlbumTitle": "New album",
+  "createAlbumLabel": "Album name",
+  "createAlbumHint": "e.g. Trip to Iceland",
+  "createAlbumSubmit": "Create",
+  "albumNameEmpty": "Please enter an album name.",
+  "albumNameTooLong": "The name cannot exceed 80 characters.",
+  "albumNameForbiddenChars": "Forbidden characters: / \\ : * ? \" < > |",
+  "albumNameTaken": "An album with this name already exists.",
+  "renameAlbumTitle": "Rename album",
+  "renameAlbumLabel": "New name",
+  "renameAlbumSubmit": "Rename",
+  "deleteAlbumTitle": "Delete album",
+  "deleteAlbumBody": "Permanently delete the album \"{name}\" with all its photos and pins? This cannot be undone.",
+  "@deleteAlbumBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAlbumConfirm": "Delete permanently",
+  "detailSlideCounter": "Slide {current} / {total}",
+  "@detailSlideCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "detailDefaultSlideTitle": "Slide {number}",
+  "@detailDefaultSlideTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "detailFullscreen": "Fullscreen",
+  "detailShowPhoto": "Show photo",
+  "detailShowComment": "Show comment",
+  "detailSlideOptions": "Slide options",
+  "detailGoTo": "Go to...",
+  "detailReorder": "Reorder",
+  "detailBack": "Back",
+  "detailPrevious": "Previous slide",
+  "detailNext": "Next slide",
+  "detailAdd": "Add",
+  "detailEmptyTitle": "Empty album",
+  "detailEmptyBody": "Add a first photo or a comment slide to bring this album to life.",
+  "detailAddSlide": "Add a slide",
+  "newCommentSlideTitle": "New text slide",
+  "slideTitleOptional": "Title (optional)",
+  "commentFieldLabel": "Comment or story",
+  "commentFieldHint": "Type your text here...",
+  "editTitleTitle": "Edit title",
+  "editTitleLabel": "Slide title",
+  "editCommentTitle": "Edit comment",
+  "editCommentLabel": "Comment",
+  "deleteSlideTitle": "Delete slide",
+  "deleteSlideBody": "Delete this slide? Its pins will be deleted too.",
+  "deleteSlideBodyWithLinks": "Delete this slide?\n\nWarning: {count, plural, =1{1 pin on another slide links} other{{count} pins on other slides link}} to it. Those links will be broken.",
+  "@deleteSlideBodyWithLinks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storageCopy": "Copy into the app",
+  "storageGalleryLink": "Gallery link",
+  "addSlideTitle": "Add a slide",
+  "addSlideCamera": "Take a photo",
+  "addSlideCameraHelp": "Use your phone's camera",
+  "addSlideGallery": "Choose from gallery",
+  "addSlideGalleryHelp": "Pick an existing photo",
+  "addSlideComment": "Add a comment",
+  "addSlideCommentHelp": "Text-only slide",
+  "addSlideStoreInApp": "Copy the image into the app",
+  "addSlideStoreInAppHelp": "Recommended for portability and offline use (max 2048 px)",
+  "commentEmpty": "No text yet. Tap to add a comment.",
+  "commentTooLong": "{count} characters (more than the recommended 350)",
+  "@commentTooLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentAdd": "Add text",
+  "commentEdit": "Edit comment",
+  "photoNotFound": "Image not found",
+  "photoNotFoundGallery": "The photo linked from the gallery was moved or deleted from the phone.",
+  "photoNotFoundInternal": "The album's image file is missing.",
+  "photoReassociate": "Re-associate an image",
+  "photoStoredLocally": "Local copy",
+  "photoGalleryLink": "Gallery link",
+  "photoHidePins": "Hide pins",
+  "photoShowPins": "Show pins",
+  "photoReadComment": "Read comment",
+  "pinEditorTitle": "Edit pin",
+  "pinEditorColor": "Color:",
+  "pinEditorSize": "Size:",
+  "pinEditorText": "Bubble text (optional)",
+  "pinEditorLink": "Link to another slide",
+  "pinColorBlack": "Black",
+  "pinColorWhite": "White",
+  "pinColorGreen": "Green",
+  "pinColorYellow": "Yellow",
+  "pinColorBlue": "Blue",
+  "pinColorPurple": "Purple",
+  "gotoTitle": "Go to slide...",
+  "reorderTitle": "Reorder slides",
+  "settingsTitle": "Settings",
+  "settingsAppearance": "Appearance",
+  "settingsTheme": "Theme",
+  "settingsThemeHelp": "Light, dark or system",
+  "settingsThemeSystem": "System",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsMediaStorage": "Media & storage",
+  "settingsAutoSave": "Auto-save",
+  "settingsAutoSaveHelp": "Save automatically after 1.5 s of inactivity.",
+  "settingsImportMode": "Photo import (default)",
+  "settingsImportModeHelp": "Copy into the app or keep a gallery link.",
+  "settingsPinDefaults": "Default pins",
+  "settingsPinColor": "Default color",
+  "settingsPinSize": "Default size",
+  "fileManagerTitle": "Storage",
+  "fileManagerScanError": "Could not analyze the files: {error}",
+  "@fileManagerScanError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "fileManagerNoAlbums": "No valid album found.",
+  "fileManagerTotalSpace": "Total space",
+  "fileManagerReclaimable": "Reclaimable",
+  "fileManagerImageCount": "{count, plural, =1{1 image} other{{count} images}} • {size}",
+  "@fileManagerImageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fileManagerPurge": "Purge ({size})",
+  "@fileManagerPurge": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fileManagerCleanTitle": "Clean album",
+  "fileManagerCleanBody": "Permanently delete {count, plural, =1{1 unused file} other{{count} unused files}}?\nSpace freed: {size}",
+  "@fileManagerCleanBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "fileManagerClean": "Clean",
+  "fileManagerCleaned": "Album \"{name}\" cleaned.",
+  "@fileManagerCleaned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fileManagerCleanError": "Could not clean the album: {error}",
+  "@fileManagerCleanError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeBytes": "{value} B",
+  "@sizeBytes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeKilobytes": "{value} KB",
+  "@sizeKilobytes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeMegabytes": "{value} MB",
+  "@sizeMegabytes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  }
+}

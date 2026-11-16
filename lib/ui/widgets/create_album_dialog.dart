@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/models.dart';
+import '../../l10n/l10n.dart';
 
 class CreateAlbumDialog extends StatefulWidget {
   const CreateAlbumDialog({super.key, required this.existingAlbumNames});
@@ -35,16 +36,12 @@ class _CreateAlbumDialogState extends State<CreateAlbumDialog> {
     }
 
     if (trimmed.length > 80) {
-      setState(
-        () => _errorMessage = 'Le nom ne peut pas dépasser 80 caractères.',
-      );
+      setState(() => _errorMessage = context.l10n.albumNameTooLong);
       return;
     }
 
     if (Album.forbiddenCharactersRegex.hasMatch(trimmed)) {
-      setState(
-        () => _errorMessage = 'Caractères interdits : / \\ : * ? " < > |',
-      );
+      setState(() => _errorMessage = context.l10n.albumNameForbiddenChars);
       return;
     }
 
@@ -54,7 +51,7 @@ class _CreateAlbumDialogState extends State<CreateAlbumDialog> {
     );
 
     if (alreadyExists) {
-      setState(() => _errorMessage = 'Un album avec ce nom existe déjà.');
+      setState(() => _errorMessage = context.l10n.albumNameTaken);
       return;
     }
 
@@ -66,7 +63,7 @@ class _CreateAlbumDialogState extends State<CreateAlbumDialog> {
     _validate(name);
 
     if (name.isEmpty) {
-      setState(() => _errorMessage = 'Veuillez saisir un nom d\'album.');
+      setState(() => _errorMessage = context.l10n.albumNameEmpty);
       return;
     }
 
@@ -77,8 +74,9 @@ class _CreateAlbumDialogState extends State<CreateAlbumDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Nouvel album'),
+      title: Text(l10n.createAlbumTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,8 +86,8 @@ class _CreateAlbumDialogState extends State<CreateAlbumDialog> {
             maxLength: 80,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: 'Nom de l\'album',
-              hintText: 'Ex: Voyage en Islande',
+              labelText: l10n.createAlbumLabel,
+              hintText: l10n.createAlbumHint,
               errorText: _errorMessage,
               border: const OutlineInputBorder(),
             ),
@@ -101,13 +99,13 @@ class _CreateAlbumDialogState extends State<CreateAlbumDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(null),
-          child: const Text('Annuler'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: _controller.text.trim().isNotEmpty && _errorMessage == null
               ? _submit
               : null,
-          child: const Text('Créer'),
+          child: Text(l10n.createAlbumSubmit),
         ),
       ],
     );

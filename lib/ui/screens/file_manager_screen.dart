@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/models.dart';
 import '../../services/services.dart';
 
@@ -54,7 +55,7 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _error = 'Erreur lors de l\'analyse des fichiers : $e';
+          _error = context.l10n.fileManagerScanError('$e');
           _isLoading = false;
         });
       }
@@ -66,23 +67,26 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
     AlbumDiskSpaceInfo info,
   ) async {
     if (info.orphanCount == 0) return;
+    final l10n = context.l10n;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Nettoyer l\'album'),
+        title: Text(l10n.fileManagerCleanTitle),
         content: Text(
-          'Voulez-vous supprimer définitivement ${info.orphanCount} fichier(s) inutile(s) ?\n'
-          'Espace libéré : ${_formatBytes(info.orphanBytes)}',
+          l10n.fileManagerCleanBody(
+            info.orphanCount,
+            formatBytes(l10n, info.orphanBytes),
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Annuler'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Nettoyer'),
+            child: Text(l10n.fileManagerClean),
           ),
         ],
       ),
@@ -97,7 +101,7 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Album "$albumName" nettoyé avec succès.'),
+              content: Text(context.l10n.fileManagerCleaned(albumName)),
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -107,7 +111,7 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
           setState(() => _isLoading = false);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Erreur lors du nettoyage : $e'),
+              content: Text(context.l10n.fileManagerCleanError('$e')),
               backgroundColor: Theme.of(context).colorScheme.error,
               behavior: SnackBarBehavior.floating,
             ),
@@ -117,24 +121,18 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
     }
   }
 
-  String _formatBytes(int bytes) {
-    if (bytes <= 0) return '0 O';
-    if (bytes < 1024) return '$bytes O';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} Ko';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} Mo';
-  }
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Gestion des Fichiers'),
+        title: Text(l10n.fileManagerTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Actualiser',
+            tooltip: l10n.commonRefresh,
             onPressed: _isLoading ? null : _loadData,
           ),
         ],
@@ -144,6 +142,8 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
   }
 
   Widget _buildBody(ColorScheme colorScheme) {
+    final l10n = context.l10n;
+
     if (_isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -165,7 +165,7 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
     }
 
     if (_albumInfos.isEmpty) {
-      return const Center(child: Text('Aucun album valide trouvé.'));
+      return Center(child: Text(l10n.fileManagerNoAlbums));
     }
 
     final totalSpace = _albumInfos.fold<int>(
@@ -188,14 +188,14 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
               Column(
                 children: [
                   Text(
-                    _formatBytes(totalSpace),
+                    formatBytes(l10n, totalSpace),
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   Text(
-                    'Espace total',
+                    l10n.fileManagerTotalSpace,
                     style: TextStyle(color: colorScheme.onSurfaceVariant),
                   ),
                 ],
@@ -203,7 +203,7 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
               Column(
                 children: [
                   Text(
-                    _formatBytes(totalOrphanSpace),
+                    formatBytes(l10n, totalOrphanSpace),
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -211,7 +211,7 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
                     ),
                   ),
                   Text(
-                    'Espace à libérer',
+                    l10n.fileManagerReclaimable,
                     style: TextStyle(color: colorScheme.onSurfaceVariant),
                   ),
                 ],
@@ -232,7 +232,10 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 subtitle: Text(
-                  '${info.imageCount} image(s) • ${_formatBytes(info.totalBytes)}',
+                  l10n.fileManagerImageCount(
+                    info.imageCount,
+                    formatBytes(l10n, info.totalBytes),
+                  ),
                 ),
                 trailing: info.orphanCount > 0
                     ? OutlinedButton.icon(
@@ -247,7 +250,9 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
                           size: 18,
                         ),
                         label: Text(
-                          'Purger (${_formatBytes(info.orphanBytes)})',
+                          l10n.fileManagerPurge(
+                            formatBytes(l10n, info.orphanBytes),
+                          ),
                         ),
                       )
                     : Icon(Icons.check_circle, color: colorScheme.primary),

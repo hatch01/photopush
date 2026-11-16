@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photopush/l10n/app_localizations.dart';
 import 'package:photopush/controllers/albums_controller.dart';
 import 'package:photopush/controllers/settings_controller.dart';
 import 'package:photopush/services/services.dart';
@@ -38,6 +39,8 @@ void main() {
       await controller.loadAlbums();
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: AlbumsListScreen(
             controller: controller,
             settingsController: settingsController,
@@ -54,8 +57,8 @@ void main() {
         await pumpScreen(tester);
 
         expect(find.text('PhotoPush'), findsOneWidget);
-        expect(find.text('Aucun album photo'), findsOneWidget);
-        expect(find.text('Créer un album'), findsOneWidget);
+        expect(find.text('No photo albums'), findsOneWidget);
+        expect(find.text('Create an album'), findsOneWidget);
         expect(find.byType(Image), findsOneWidget);
       },
     );
@@ -65,20 +68,20 @@ void main() {
       (tester) async {
         await pumpScreen(tester);
 
-        await tester.tap(find.text('Nouvel album'));
+        await tester.tap(find.text('New album'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Nom de l\'album'), findsOneWidget);
+        expect(find.text('Album name'), findsOneWidget);
 
         await tester.enterText(find.byType(TextField).last, 'Islande 2026');
         await tester.pump();
 
-        await tester.tap(find.text('Créer'));
+        await tester.tap(find.text('Create'));
         await tester.pumpAndSettle();
 
         expect(find.text('Islande 2026'), findsOneWidget);
-        expect(find.text('0 diapositives'), findsOneWidget);
-        expect(find.text('Aucun album photo'), findsNothing);
+        expect(find.text('0 slides'), findsOneWidget);
+        expect(find.text('No photo albums'), findsNothing);
       },
     );
 
@@ -92,15 +95,15 @@ void main() {
       await tester.tap(find.byIcon(Icons.more_vert).first);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Renommer'));
+      await tester.tap(find.text('Rename'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Renommer l\'album'), findsOneWidget);
+      expect(find.text('Rename album'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField).last, 'Nouveau Nom');
       await tester.pump();
 
-      await tester.tap(find.text('Renommer').last);
+      await tester.tap(find.text('Rename').last);
       await tester.pumpAndSettle();
 
       expect(find.text('Nouveau Nom'), findsOneWidget);
@@ -117,11 +120,11 @@ void main() {
       await tester.tap(find.byIcon(Icons.more_vert).first);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Dupliquer'));
+      await tester.tap(find.text('Duplicate'));
       await tester.pumpAndSettle();
 
       expect(find.text('Vacances'), findsOneWidget);
-      expect(find.text('Vacances (copie)'), findsOneWidget);
+      expect(find.text('Vacances (copy)'), findsOneWidget);
     });
 
     testWidgets('deletes an album after confirmation', (tester) async {
@@ -134,16 +137,16 @@ void main() {
       await tester.tap(find.byIcon(Icons.more_vert).first);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Supprimer'));
+      await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Supprimer l\'album'), findsOneWidget);
+      expect(find.text('Delete album'), findsOneWidget);
 
-      await tester.tap(find.text('Supprimer définitivement'));
+      await tester.tap(find.text('Delete permanently'));
       await tester.pumpAndSettle();
 
       expect(find.text('A Supprimer'), findsNothing);
-      expect(find.text('Aucun album photo'), findsOneWidget);
+      expect(find.text('No photo albums'), findsOneWidget);
     });
 
     testWidgets('displays warning card for corrupted album without crashing', (
@@ -160,7 +163,7 @@ void main() {
 
       expect(find.text('Album Valide'), findsOneWidget);
       expect(find.text('Album Bogue'), findsOneWidget);
-      expect(find.text('Album illisible / corrompu'), findsOneWidget);
+      expect(find.text('Unreadable / corrupted album'), findsOneWidget);
     });
   });
 }

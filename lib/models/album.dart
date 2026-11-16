@@ -217,7 +217,7 @@ class Album {
     return Album(
       version: version,
       id: json['id'] as String?,
-      name: json['name'] as String? ?? 'Nouvel Album',
+      name: json['name'] as String? ?? 'Untitled album',
       createdAt: createdAt,
       updatedAt: updatedAt,
       coverPath: json['coverPath'] as String?,

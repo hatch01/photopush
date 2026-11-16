@@ -201,7 +201,7 @@ void main() {
         await dummyPhoto.writeAsString('fake_image_bytes');
 
         final duplicate1 = await storageService.duplicateAlbum(original.name);
-        expect(duplicate1.name, 'Vacances (copie)');
+        expect(duplicate1.name, 'Vacances (copy)');
         expect(duplicate1.id, isNot(equals(original.id)));
         expect(duplicate1.slides.length, 1);
 
@@ -212,7 +212,7 @@ void main() {
         expect(copiedPhoto.existsSync(), isTrue);
 
         final duplicate2 = await storageService.duplicateAlbum(original.name);
-        expect(duplicate2.name, 'Vacances (copie 2)');
+        expect(duplicate2.name, 'Vacances (copy 2)');
       },
     );
 

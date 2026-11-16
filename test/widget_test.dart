@@ -38,6 +38,6 @@ void main() {
 
     expect(find.text('PhotoPush'), findsOneWidget);
     expect(find.byType(FloatingActionButton), findsOneWidget);
-    expect(find.text('Aucun album photo'), findsOneWidget);
+    expect(find.text('No photo albums'), findsOneWidget);
   });
 }

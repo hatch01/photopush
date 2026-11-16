@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../controllers/album_detail_controller.dart';
 import '../../controllers/settings_controller.dart';
+import '../../l10n/l10n.dart';
 import '../../models/models.dart';
 import '../widgets/add_slide_bottom_sheet.dart';
 import '../widgets/comment_slide_view.dart';
@@ -71,6 +72,12 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
     _pageController = PageController(initialPage: initialPage);
 
     _controller.addListener(_onControllerStateChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller.defaultSlideTitle = context.l10n.detailDefaultSlideTitle;
   }
 
   @override
@@ -160,11 +167,12 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
   Future<void> _promptAddCommentSlide() async {
     final textController = TextEditingController();
     final titleController = TextEditingController();
+    final l10n = context.l10n;
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Nouvelle diapositive texte'),
+        title: Text(l10n.newCommentSlideTitle),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -172,19 +180,19 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
               TextField(
                 controller: titleController,
                 maxLength: 40,
-                decoration: const InputDecoration(
-                  labelText: 'Titre (optionnel)',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.slideTitleOptional,
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: textController,
                 maxLines: 5,
-                decoration: const InputDecoration(
-                  labelText: 'Commentaire ou récit',
-                  hintText: 'Saisissez votre texte ici...',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: l10n.commentFieldLabel,
+                  hintText: l10n.commentFieldHint,
+                  border: const OutlineInputBorder(),
                 ),
               ),
             ],
@@ -193,11 +201,11 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Annuler'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Ajouter'),
+            child: Text(l10n.detailAdd),
           ),
         ],
       ),
@@ -218,27 +226,28 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
     if (current == null) return;
 
     final controller = TextEditingController(text: current.title);
+    final l10n = context.l10n;
 
     final String? newTitle = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Modifier le titre'),
+        title: Text(l10n.editTitleTitle),
         content: TextField(
           controller: controller,
           maxLength: 40,
-          decoration: const InputDecoration(
-            labelText: 'Titre de la diapositive',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: l10n.editTitleLabel,
+            border: const OutlineInputBorder(),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(null),
-            child: const Text('Annuler'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: const Text('Enregistrer'),
+            child: Text(l10n.commonSave),
           ),
         ],
       ),
@@ -254,27 +263,28 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
     if (current == null) return;
 
     final controller = TextEditingController(text: current.comment ?? '');
+    final l10n = context.l10n;
 
     final String? newComment = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Modifier le commentaire'),
+        title: Text(l10n.editCommentTitle),
         content: TextField(
           controller: controller,
           maxLines: 6,
-          decoration: const InputDecoration(
-            labelText: 'Commentaire',
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: l10n.editCommentLabel,
+            border: const OutlineInputBorder(),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(null),
-            child: const Text('Annuler'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(controller.text.trim()),
-            child: const Text('Enregistrer'),
+            child: Text(l10n.commonSave),
           ),
         ],
       ),
@@ -299,26 +309,27 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
       }
     }
 
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer la diapositive'),
+        title: Text(l10n.deleteSlideTitle),
         content: Text(
           orphanCount > 0
-              ? 'Voulez-vous vraiment supprimer cette diapositive ?\n\nAttention : $orphanCount punaise(s) dans d\'autres diapositives pointent vers celle-ci. Leurs liens seront rompus.'
-              : 'Voulez-vous vraiment supprimer cette diapositive ? Les punaises associées seront également effacées.',
+              ? l10n.deleteSlideBodyWithLinks(orphanCount)
+              : l10n.deleteSlideBody,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Annuler'),
+            child: Text(l10n.commonCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Supprimer'),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -348,6 +359,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -381,7 +393,10 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                           ),
                           if (hasSlides)
                             Text(
-                              'Diapositive ${_controller.currentIndex + 1} / ${_controller.slides.length}',
+                              l10n.detailSlideCounter(
+                                _controller.currentIndex + 1,
+                                _controller.slides.length,
+                              ),
                               style: theme.textTheme.labelSmall?.copyWith(
                                 color: colorScheme.onSurfaceVariant,
                               ),
@@ -394,7 +409,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                     if (hasSlides)
                       IconButton(
                         icon: const Icon(Icons.fullscreen),
-                        tooltip: 'Plein écran',
+                        tooltip: l10n.detailFullscreen,
                         onPressed: _toggleImmersiveMode,
                       ),
                     if (slide != null && slide.isPhoto && slide.hasComment)
@@ -405,13 +420,13 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                               : Icons.notes_outlined,
                         ),
                         tooltip: _controller.showCommentView
-                            ? 'Voir la photo'
-                            : 'Voir le commentaire',
+                            ? l10n.detailShowPhoto
+                            : l10n.detailShowComment,
                         onPressed: _controller.toggleCommentView,
                       ),
                     if (hasSlides)
                       PopupMenuButton<String>(
-                        tooltip: 'Options de la diapositive',
+                        tooltip: l10n.detailSlideOptions,
                         onSelected: (val) {
                           switch (val) {
                             case 'goto':
@@ -426,23 +441,23 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                           }
                         },
                         itemBuilder: (ctx) => [
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'goto',
                             child: Row(
                               children: [
-                                Icon(Icons.shortcut_rounded),
-                                SizedBox(width: 12),
-                                Text('Aller à...'),
+                                const Icon(Icons.shortcut_rounded),
+                                const SizedBox(width: 12),
+                                Text(l10n.detailGoTo),
                               ],
                             ),
                           ),
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'reorder',
                             child: Row(
                               children: [
-                                Icon(Icons.grid_view_rounded),
-                                SizedBox(width: 12),
-                                Text('Réorganiser'),
+                                const Icon(Icons.grid_view_rounded),
+                                const SizedBox(width: 12),
+                                Text(l10n.detailReorder),
                               ],
                             ),
                           ),
@@ -457,7 +472,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                                 ),
                                 const SizedBox(width: 12),
                                 Text(
-                                  'Supprimer',
+                                  l10n.commonDelete,
                                   style: TextStyle(color: colorScheme.error),
                                 ),
                               ],
@@ -495,7 +510,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
                           onPressed: () {
                             _controller.goBackInHistory();
                           },
-                          tooltip: 'Retour',
+                          tooltip: l10n.detailBack,
                           child: Icon(
                             Icons.keyboard_return_rounded,
                             color: colorScheme.onPrimaryContainer,
@@ -516,6 +531,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
   Widget _buildEmptyAlbumBody() {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Center(
       child: SingleChildScrollView(
@@ -530,14 +546,14 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
             ),
             const SizedBox(height: 24),
             Text(
-              'Album vide',
+              l10n.detailEmptyTitle,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 12),
             Text(
-              'Ajoutez une première photo ou une diapositive de commentaire pour donner vie à cet album.',
+              l10n.detailEmptyBody,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -547,7 +563,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
             FilledButton.icon(
               onPressed: _handleAddSlide,
               icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: const Text('Ajouter une diapositive'),
+              label: Text(l10n.detailAddSlide),
             ),
           ],
         ),
@@ -581,6 +597,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
 
   Widget _buildBottomBar() {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     return SafeArea(
       child: Container(
@@ -598,7 +615,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
           children: [
             IconButton(
               icon: const Icon(Icons.arrow_back_ios_new_rounded),
-              tooltip: 'Diapositive précédente',
+              tooltip: l10n.detailPrevious,
               onPressed: _controller.slides.length > 1
                   ? () {
                       _pageController.previousPage(
@@ -611,11 +628,11 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
             FilledButton.tonalIcon(
               onPressed: _handleAddSlide,
               icon: const Icon(Icons.add),
-              label: const Text('Ajouter'),
+              label: Text(l10n.detailAdd),
             ),
             IconButton(
               icon: const Icon(Icons.arrow_forward_ios_rounded),
-              tooltip: 'Diapositive suivante',
+              tooltip: l10n.detailNext,
               onPressed: _controller.slides.length > 1
                   ? () {
                       _pageController.nextPage(

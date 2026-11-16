@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photopush/l10n/app_localizations.dart';
 import 'package:photopush/controllers/album_detail_controller.dart';
 import 'package:photopush/controllers/settings_controller.dart';
 import 'package:photopush/models/models.dart';
@@ -51,6 +52,8 @@ void main() {
     Future<void> pumpScreen(WidgetTester tester) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: AlbumDetailScreen(
             album: album,
             controller: controller,
@@ -67,8 +70,8 @@ void main() {
     ) async {
       await pumpScreen(tester);
 
-      expect(find.text('Album vide'), findsOneWidget);
-      expect(find.text('Ajouter une diapositive'), findsOneWidget);
+      expect(find.text('Empty album'), findsOneWidget);
+      expect(find.text('Add a slide'), findsOneWidget);
     });
 
     testWidgets('adds a comment slide and displays its typography', (
@@ -76,34 +79,34 @@ void main() {
     ) async {
       await pumpScreen(tester);
 
-      await tester.tap(find.text('Ajouter une diapositive'));
+      await tester.tap(find.text('Add a slide'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Ajouter un commentaire'), findsOneWidget);
+      expect(find.text('Add a comment'), findsOneWidget);
 
-      await tester.tap(find.text('Ajouter un commentaire'));
+      await tester.tap(find.text('Add a comment'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Nouvelle diapositive texte'), findsOneWidget);
+      expect(find.text('New text slide'), findsOneWidget);
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'Commentaire ou récit'),
+        find.widgetWithText(TextField, 'Comment or story'),
         'Magnifique coucher de soleil sur les fjords norvégiens.',
       );
       await tester.pump();
 
-      await tester.tap(find.text('Ajouter'));
+      await tester.tap(find.text('Add'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Titre 1'), findsOneWidget);
+      expect(find.text('Slide 1'), findsOneWidget);
       expect(
         find.text('Magnifique coucher de soleil sur les fjords norvégiens.'),
         findsOneWidget,
       );
-      expect(find.text('Album vide'), findsNothing);
+      expect(find.text('Empty album'), findsNothing);
     });
 
     testWidgets('modifies current slide title', (tester) async {
@@ -111,13 +114,13 @@ void main() {
 
       await pumpScreen(tester);
 
-      expect(find.text('Titre 1'), findsOneWidget);
+      expect(find.text('Slide 1'), findsOneWidget);
 
-      await tester.tap(find.text('Titre 1'));
+      await tester.tap(find.text('Slide 1'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('Modifier le titre'), findsOneWidget);
+      expect(find.text('Edit title'), findsOneWidget);
 
       await tester.enterText(
         find.byType(TextField).last,
@@ -125,12 +128,12 @@ void main() {
       );
       await tester.pump();
 
-      await tester.tap(find.text('Enregistrer'));
+      await tester.tap(find.text('Save'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text('Journée Inoubliable'), findsOneWidget);
-      expect(find.text('Titre 1'), findsNothing);
+      expect(find.text('Slide 1'), findsNothing);
     });
 
     testWidgets('deletes slide via AppBar action', (tester) async {
@@ -143,16 +146,16 @@ void main() {
       await tester.tap(find.byType(PopupMenuButton<String>));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Supprimer'));
+      await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Supprimer la diapositive'), findsOneWidget);
+      expect(find.text('Delete slide'), findsOneWidget);
 
-      await tester.tap(find.text('Supprimer').last);
+      await tester.tap(find.text('Delete').last);
       await tester.pumpAndSettle();
 
       expect(find.text('Slide to delete'), findsNothing);
-      expect(find.text('Album vide'), findsOneWidget);
+      expect(find.text('Empty album'), findsOneWidget);
     });
   });
 }

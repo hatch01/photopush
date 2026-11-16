@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 class EmptyAlbumsView extends StatelessWidget {
   const EmptyAlbumsView({super.key, required this.onCreateAlbum});
 
@@ -9,6 +11,7 @@ class EmptyAlbumsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return Center(
       child: SingleChildScrollView(
@@ -27,7 +30,7 @@ class EmptyAlbumsView extends StatelessWidget {
             ),
             const SizedBox(height: 32),
             Text(
-              'Aucun album photo',
+              l10n.emptyAlbumsTitle,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -35,7 +38,7 @@ class EmptyAlbumsView extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Créez votre premier album pour organiser vos photos, ajouter des commentaires et y planter des punaises interactives.',
+              l10n.emptyAlbumsBody,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -46,7 +49,7 @@ class EmptyAlbumsView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onCreateAlbum,
               icon: const Icon(Icons.add),
-              label: const Text('Créer un album'),
+              label: Text(l10n.emptyAlbumsCreate),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,

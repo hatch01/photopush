@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 enum AddSlideAction { camera, gallery, comment }
 
 class AddSlideResult {
@@ -31,6 +33,7 @@ class _AddSlideBottomSheetState extends State<AddSlideBottomSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
 
     return SafeArea(
       child: Padding(
@@ -51,7 +54,7 @@ class _AddSlideBottomSheetState extends State<AddSlideBottomSheet> {
               ),
             ),
             Text(
-              'Ajouter une diapositive',
+              l10n.addSlideTitle,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -62,10 +65,8 @@ class _AddSlideBottomSheetState extends State<AddSlideBottomSheet> {
               leading: const CircleAvatar(
                 child: Icon(Icons.camera_alt_outlined),
               ),
-              title: const Text('Prendre une photo'),
-              subtitle: const Text(
-                'Utiliser l\'appareil photo de votre téléphone',
-              ),
+              title: Text(l10n.addSlideCamera),
+              subtitle: Text(l10n.addSlideCameraHelp),
               onTap: () {
                 Navigator.of(context).pop(
                   AddSlideResult(
@@ -79,8 +80,8 @@ class _AddSlideBottomSheetState extends State<AddSlideBottomSheet> {
               leading: const CircleAvatar(
                 child: Icon(Icons.photo_library_outlined),
               ),
-              title: const Text('Choisir dans la galerie'),
-              subtitle: const Text('Sélectionner une photo existante'),
+              title: Text(l10n.addSlideGallery),
+              subtitle: Text(l10n.addSlideGalleryHelp),
               onTap: () {
                 Navigator.of(context).pop(
                   AddSlideResult(
@@ -92,8 +93,8 @@ class _AddSlideBottomSheetState extends State<AddSlideBottomSheet> {
             ),
             ListTile(
               leading: const CircleAvatar(child: Icon(Icons.notes_outlined)),
-              title: const Text('Ajouter un commentaire'),
-              subtitle: const Text('Diapositive textuelle sans image'),
+              title: Text(l10n.addSlideComment),
+              subtitle: Text(l10n.addSlideCommentHelp),
               onTap: () {
                 Navigator.of(context).pop(
                   AddSlideResult(
@@ -106,10 +107,8 @@ class _AddSlideBottomSheetState extends State<AddSlideBottomSheet> {
             const Divider(height: 24),
             SwitchListTile(
               value: _storeInApp,
-              title: const Text('Copier l\'image dans l\'application'),
-              subtitle: const Text(
-                'Recommandé pour la portabilité et le mode hors-ligne (max 2048px)',
-              ),
+              title: Text(l10n.addSlideStoreInApp),
+              subtitle: Text(l10n.addSlideStoreInAppHelp),
               onChanged: (val) => setState(() => _storeInApp = val),
             ),
           ],

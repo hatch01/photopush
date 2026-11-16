@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/models.dart';
+import '../../l10n/l10n.dart';
 
 class RenameAlbumDialog extends StatefulWidget {
   const RenameAlbumDialog({
@@ -35,23 +36,17 @@ class _RenameAlbumDialogState extends State<RenameAlbumDialog> {
   void _validate(String value) {
     final trimmed = value.trim();
     if (trimmed.isEmpty) {
-      setState(
-        () => _errorMessage = 'Le nom de l\'album ne peut pas être vide.',
-      );
+      setState(() => _errorMessage = context.l10n.albumNameEmpty);
       return;
     }
 
     if (trimmed.length > 80) {
-      setState(
-        () => _errorMessage = 'Le nom ne peut pas dépasser 80 caractères.',
-      );
+      setState(() => _errorMessage = context.l10n.albumNameTooLong);
       return;
     }
 
     if (Album.forbiddenCharactersRegex.hasMatch(trimmed)) {
-      setState(
-        () => _errorMessage = 'Caractères interdits : / \\ : * ? " < > |',
-      );
+      setState(() => _errorMessage = context.l10n.albumNameForbiddenChars);
       return;
     }
 
@@ -62,7 +57,7 @@ class _RenameAlbumDialogState extends State<RenameAlbumDialog> {
         (name) => name.toLowerCase() == lower,
       );
       if (alreadyExists) {
-        setState(() => _errorMessage = 'Un album avec ce nom existe déjà.');
+        setState(() => _errorMessage = context.l10n.albumNameTaken);
         return;
       }
     }
@@ -85,14 +80,15 @@ class _RenameAlbumDialogState extends State<RenameAlbumDialog> {
         _controller.text.trim().isNotEmpty &&
         _errorMessage == null;
 
+    final l10n = context.l10n;
     return AlertDialog(
-      title: const Text('Renommer l\'album'),
+      title: Text(l10n.renameAlbumTitle),
       content: TextField(
         controller: _controller,
         maxLength: 80,
         textCapitalization: TextCapitalization.sentences,
         decoration: InputDecoration(
-          labelText: 'Nouveau nom',
+          labelText: l10n.renameAlbumLabel,
           errorText: _errorMessage,
           border: const OutlineInputBorder(),
         ),
@@ -102,11 +98,11 @@ class _RenameAlbumDialogState extends State<RenameAlbumDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(null),
-          child: const Text('Annuler'),
+          child: Text(l10n.commonCancel),
         ),
         FilledButton(
           onPressed: hasChanges ? _submit : null,
-          child: const Text('Renommer'),
+          child: Text(l10n.renameAlbumSubmit),
         ),
       ],
     );

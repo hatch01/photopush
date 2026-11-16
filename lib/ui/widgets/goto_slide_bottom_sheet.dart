@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../controllers/album_detail_controller.dart';
+import '../../l10n/l10n.dart';
 
 class GoToSlideBottomSheet extends StatelessWidget {
   const GoToSlideBottomSheet({super.key, required this.controller});
@@ -12,6 +13,7 @@ class GoToSlideBottomSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final slides = controller.slides;
+    final l10n = context.l10n;
 
     return SafeArea(
       child: Padding(
@@ -34,7 +36,7 @@ class GoToSlideBottomSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
-                'Aller à la diapositive...',
+                l10n.gotoTitle,
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -67,7 +69,7 @@ class GoToSlideBottomSheet extends StatelessWidget {
                     title: Text(
                       slide.title.isNotEmpty
                           ? slide.title
-                          : 'Diapositive ${index + 1}',
+                          : l10n.detailDefaultSlideTitle(index + 1),
                       style: TextStyle(
                         fontWeight: isCurrent
                             ? FontWeight.bold

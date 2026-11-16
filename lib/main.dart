@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'controllers/albums_controller.dart';
 import 'controllers/settings_controller.dart';
+import 'l10n/l10n.dart';
 import 'ui/screens/albums_list_screen.dart';
 
 void main() async {
@@ -30,7 +32,14 @@ class PhotoPushApp extends StatelessWidget {
       animation: settingsController,
       builder: (context, _) {
         return MaterialApp(
-          title: 'PhotoPush',
+          onGenerateTitle: (context) => context.l10n.appTitle,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/models.dart';
+import '../../l10n/l10n.dart';
 
 class PinEditorDialog extends StatefulWidget {
   const PinEditorDialog({
@@ -63,9 +64,9 @@ class _PinEditorDialogState extends State<PinEditorDialog> {
       size: _selectedSize,
       text: text.isEmpty ? null : text,
       targetSlideId: _hasLink ? _selectedSlideId : null,
-      type: PinType.info,
     );
 
+    // copyWith keeps the previous type, so recompute it from text and link.
     final hasText = text.isNotEmpty;
     final hasLink = _hasLink && _selectedSlideId != null;
 
@@ -87,17 +88,18 @@ class _PinEditorDialogState extends State<PinEditorDialog> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
 
     return AlertDialog(
-      title: const Text('Éditer la punaise'),
+      title: Text(l10n.pinEditorTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text(
-              'Couleur :',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              l10n.pinEditorColor,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -105,20 +107,23 @@ class _PinEditorDialogState extends State<PinEditorDialog> {
               runSpacing: 8,
               children: PinColor.values.map((c) {
                 final isSelected = c == _selectedColor;
-                return InkWell(
-                  onTap: () => setState(() => _selectedColor = c),
-                  borderRadius: BorderRadius.circular(20),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Color(c.colorValue),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: isSelected
-                            ? colorScheme.primary
-                            : Colors.grey.withValues(alpha: 0.5),
-                        width: isSelected ? 3 : 1,
+                return Tooltip(
+                  message: c.label(l10n),
+                  child: InkWell(
+                    onTap: () => setState(() => _selectedColor = c),
+                    customBorder: const CircleBorder(),
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: Color(c.colorValue),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: isSelected
+                              ? colorScheme.primary
+                              : Colors.grey.withValues(alpha: 0.5),
+                          width: isSelected ? 3 : 1,
+                        ),
                       ),
                     ),
                   ),
@@ -127,9 +132,9 @@ class _PinEditorDialogState extends State<PinEditorDialog> {
             ),
             const SizedBox(height: 16),
 
-            const Text(
-              'Taille :',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            Text(
+              l10n.pinEditorSize,
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             Row(
               children: [
@@ -153,18 +158,18 @@ class _PinEditorDialogState extends State<PinEditorDialog> {
               controller: _textController,
               maxLines: 4,
               maxLength: 400,
-              decoration: const InputDecoration(
-                labelText: 'Texte de la bulle (optionnel)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n.pinEditorText,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 16),
 
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Lien vers une autre diapositive',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              title: Text(
+                l10n.pinEditorLink,
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               value: _hasLink,
               onChanged: widget.availableSlides.isEmpty
@@ -198,13 +203,13 @@ class _PinEditorDialogState extends State<PinEditorDialog> {
           TextButton(
             onPressed: _delete,
             style: TextButton.styleFrom(foregroundColor: colorScheme.error),
-            child: const Text('Supprimer'),
+            child: Text(l10n.commonDelete),
           ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(null),
-          child: const Text('Annuler'),
+          child: Text(l10n.commonCancel),
         ),
-        FilledButton(onPressed: _submit, child: const Text('Enregistrer')),
+        FilledButton(onPressed: _submit, child: Text(l10n.commonSave)),
       ],
     );
   }
