@@ -31,6 +31,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonImport => 'Import';
 
   @override
+  String get commonDiscard => 'Discard';
+
+  @override
   String get albumsSearchHint => 'Search albums...';
 
   @override
@@ -256,6 +259,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Edit mode: tap the photo to place a pin, tap a pin to edit it.';
 
   @override
+  String get detailSave => 'Save';
+
+  @override
+  String get detailSaved => 'Album saved.';
+
+  @override
+  String get detailUnsavedTitle => 'Unsaved changes';
+
+  @override
+  String get detailUnsavedBody =>
+      'This album has changes that are not saved yet.';
+
+  @override
   String get detailBack => 'Back';
 
   @override
@@ -469,7 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAutoSaveHelp =>
-      'Save automatically after 1.5 s of inactivity.';
+      'Save automatically after 1.5 s of inactivity. When off, use the Save button.';
 
   @override
   String get settingsImportMode => 'Photo import (default)';

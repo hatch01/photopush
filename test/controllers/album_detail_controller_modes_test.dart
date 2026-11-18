@@ -76,6 +76,44 @@ void main() {
       expect(controller.canGoBack, isFalse);
     });
 
+    test(
+      'with auto-save off, edits stay unsaved until a manual save',
+      () async {
+        final controller = await build(
+          autoSave: false,
+          slides: [Slide(id: 'a', type: SlideType.comment, title: 'A')],
+        );
+        expect(controller.needsManualSave, isTrue);
+
+        await controller.updateCurrentSlideTitle('Renamed');
+        expect(controller.hasUnsavedChanges, isTrue);
+
+        var onDisk = await storageService.loadAlbum('Modes');
+        expect(onDisk.albumOrNull!.slides.first.title, 'A');
+
+        await controller.forceSaveAlbum();
+        expect(controller.hasUnsavedChanges, isFalse);
+        onDisk = await storageService.loadAlbum('Modes');
+        expect(onDisk.albumOrNull!.slides.first.title, 'Renamed');
+      },
+    );
+
+    test('leaving edit mode flushes a pending auto-save', () async {
+      final controller = await build(
+        autoSave: true,
+        slides: [Slide(id: 'a', type: SlideType.comment, title: 'A')],
+      );
+      await controller.setEditMode(true);
+      await controller.updateCurrentSlideTitle('Edited');
+      expect(controller.hasUnsavedChanges, isTrue);
+
+      await controller.setEditMode(false);
+      expect(controller.hasUnsavedChanges, isFalse);
+      final onDisk = await storageService.loadAlbum('Modes');
+      expect(onDisk.albumOrNull!.slides.first.title, 'Edited');
+      controller.dispose();
+    });
+
     test('pin toolbox starts from the settings defaults', () async {
       final controller = await build(autoSave: false);
       expect(controller.pinToolColor, settings.defaultPinColor);

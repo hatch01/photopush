@@ -136,6 +136,12 @@ abstract class AppLocalizations {
   /// **'Import'**
   String get commonImport;
 
+  /// No description provided for @commonDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get commonDiscard;
+
   /// No description provided for @albumsSearchHint.
   ///
   /// In en, this message translates to:
@@ -495,6 +501,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit mode: tap the photo to place a pin, tap a pin to edit it.'**
   String get detailEditModeBanner;
+
+  /// No description provided for @detailSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get detailSave;
+
+  /// No description provided for @detailSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Album saved.'**
+  String get detailSaved;
+
+  /// No description provided for @detailUnsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get detailUnsavedTitle;
+
+  /// No description provided for @detailUnsavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This album has changes that are not saved yet.'**
+  String get detailUnsavedBody;
 
   /// No description provided for @detailBack.
   ///
@@ -895,7 +925,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAutoSaveHelp.
   ///
   /// In en, this message translates to:
-  /// **'Save automatically after 1.5 s of inactivity.'**
+  /// **'Save automatically after 1.5 s of inactivity. When off, use the Save button.'**
   String get settingsAutoSaveHelp;
 
   /// No description provided for @settingsImportMode.

@@ -52,12 +52,15 @@ class AlbumDetailScreen extends StatefulWidget {
   State<AlbumDetailScreen> createState() => _AlbumDetailScreenState();
 }
 
+enum _UnsavedChoice { save, discard }
+
 class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
   late final AlbumDetailController _controller;
   late PageController _pageController;
 
   bool _isImmersive = false;
   bool _isImageZoomed = false;
+  bool _isLeaving = false;
 
   @override
   void initState() {
@@ -140,6 +143,58 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
   void _handleBackgroundTap() {
     if (_controller.isEditMode && !_isImmersive) return;
     _toggleImmersiveMode();
+  }
+
+  Future<void> _handleSave() async {
+    await _controller.forceSaveAlbum();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.l10n.detailSaved),
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  Future<void> _handleLeave() async {
+    if (_isLeaving) return;
+    _isLeaving = true;
+    try {
+      if (_controller.needsManualSave) {
+        final l10n = context.l10n;
+        final choice = await showDialog<_UnsavedChoice>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l10n.detailUnsavedTitle),
+            content: Text(l10n.detailUnsavedBody),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(),
+                child: Text(l10n.commonCancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(_UnsavedChoice.discard),
+                child: Text(l10n.commonDiscard),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(ctx).pop(_UnsavedChoice.save),
+                child: Text(l10n.commonSave),
+              ),
+            ],
+          ),
+        );
+        if (choice == null || !mounted) return;
+        if (choice == _UnsavedChoice.save) {
+          await _controller.forceSaveAlbum();
+        }
+      } else {
+        await _controller.flushPendingSave();
+      }
+      if (mounted) Navigator.of(context).pop();
+    } finally {
+      _isLeaving = false;
+    }
   }
 
   Future<void> _handleAddSlide() async {
@@ -372,13 +427,19 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
       builder: (context, _) {
         final hasSlides = _controller.hasSlides;
 
-        return Scaffold(
-          backgroundColor: Colors.black,
-          appBar: _isImmersive ? null : _buildAppBar(),
-          body: hasSlides ? _buildSlides() : _buildEmptyAlbumBody(),
-          bottomNavigationBar: (hasSlides && !_isImmersive)
-              ? _buildBottomBar()
-              : null,
+        return PopScope(
+          canPop: !_controller.hasUnsavedChanges,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) _handleLeave();
+          },
+          child: Scaffold(
+            backgroundColor: Colors.black,
+            appBar: _isImmersive ? null : _buildAppBar(),
+            body: hasSlides ? _buildSlides() : _buildEmptyAlbumBody(),
+            bottomNavigationBar: (hasSlides && !_isImmersive)
+                ? _buildBottomBar()
+                : null,
+          ),
         );
       },
     );
@@ -433,6 +494,18 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
         ),
       ),
       actions: [
+        if (_controller.needsManualSave)
+          IconButton(
+            icon: Badge(
+              isLabelVisible: _controller.hasUnsavedChanges,
+              smallSize: 8,
+              child: const Icon(Icons.save_outlined),
+            ),
+            tooltip: l10n.detailSave,
+            onPressed: _controller.hasUnsavedChanges && !_controller.isSaving
+                ? _handleSave
+                : null,
+          ),
         if (hasSlides)
           IconButton(
             icon: Icon(isEditMode ? Icons.check : Icons.edit_outlined),

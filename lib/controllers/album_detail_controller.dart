@@ -33,6 +33,8 @@ class AlbumDetailController extends ChangeNotifier {
   bool _isSaving = false;
   bool _showCommentView = false;
   bool _isEditMode = false;
+  bool _hasUnsavedChanges = false;
+  bool _isDisposed = false;
   PinColor _pinToolColor;
   double _pinToolSize;
   final List<int> _navigationHistory = [];
@@ -45,15 +47,25 @@ class AlbumDetailController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     _autoSaveTimer?.cancel();
     super.dispose();
   }
 
-  /// Triggers a debounced save operation if auto-save is enabled.
-  void _triggerAutoSave() {
-    if (settingsController != null && !settingsController!.autoSaveEnabled) {
-      return;
-    }
+  @override
+  void notifyListeners() {
+    if (!_isDisposed) super.notifyListeners();
+  }
+
+  bool get _autoSaveEnabled => settingsController?.autoSaveEnabled ?? true;
+
+  bool get hasUnsavedChanges => _hasUnsavedChanges;
+
+  bool get needsManualSave => !_autoSaveEnabled;
+
+  void _markDirty() {
+    _hasUnsavedChanges = true;
+    if (!_autoSaveEnabled) return;
 
     _autoSaveTimer?.cancel();
     _autoSaveTimer = Timer(const Duration(milliseconds: 1500), () async {
@@ -69,9 +81,18 @@ class AlbumDetailController extends ChangeNotifier {
     try {
       _album = _album.copyWith(updatedAt: DateTime.now().toUtc());
       await _storageService.saveAlbum(_album);
+      _hasUnsavedChanges = false;
     } finally {
       _isSaving = false;
       notifyListeners();
+    }
+  }
+
+  /// Writes pending changes right away if auto-save is enabled.
+  /// Used when leaving the screen or the edit mode.
+  Future<void> flushPendingSave() async {
+    if (_hasUnsavedChanges && _autoSaveEnabled) {
+      await forceSaveAlbum();
     }
   }
 
@@ -82,6 +103,7 @@ class AlbumDetailController extends ChangeNotifier {
     if (enabled == _isEditMode) return;
     _isEditMode = enabled;
     notifyListeners();
+    if (!enabled) await flushPendingSave();
   }
 
   PinColor get pinToolColor => _pinToolColor;
@@ -200,7 +222,7 @@ class AlbumDetailController extends ChangeNotifier {
     // History stores indices, which are meaningless after a reorder.
     _navigationHistory.clear();
     notifyListeners();
-    _triggerAutoSave();
+    _markDirty();
   }
 
   Future<void> reassociateImage(
@@ -254,6 +276,7 @@ class AlbumDetailController extends ChangeNotifier {
       );
 
       await _storageService.saveAlbum(_album);
+      _hasUnsavedChanges = false;
     } finally {
       _isSaving = false;
       notifyListeners();
@@ -351,6 +374,7 @@ class AlbumDetailController extends ChangeNotifier {
       );
 
       await _storageService.saveAlbum(_album);
+      _hasUnsavedChanges = false;
       _currentIndex = insertIndex;
       _showCommentView = false;
       return newSlide;
@@ -391,6 +415,7 @@ class AlbumDetailController extends ChangeNotifier {
       );
 
       await _storageService.saveAlbum(_album);
+      _hasUnsavedChanges = false;
       _currentIndex = insertIndex;
       _showCommentView = true;
       return newSlide;
@@ -422,6 +447,7 @@ class AlbumDetailController extends ChangeNotifier {
     );
 
     await _storageService.saveAlbum(_album);
+    _hasUnsavedChanges = false;
 
     if (_currentIndex >= newSlides.length) {
       _currentIndex = newSlides.length - 1;
@@ -463,7 +489,7 @@ class AlbumDetailController extends ChangeNotifier {
     );
 
     notifyListeners();
-    _triggerAutoSave();
+    _markDirty();
   }
 
   Future<File?> resolveImageFile(ImageSource? source) async {
