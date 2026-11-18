@@ -187,6 +187,7 @@
   "detailSlideOptions": "Slide options",
   "detailGoTo": "Go to...",
   "detailReorder": "Reorder",
+  "detailAlbumSettings": "Album settings",
   "detailEnterEditMode": "Edit",
   "detailExitEditMode": "Done editing",
   "detailEditModeBanner": "Edit mode: tap the photo to place a pin, tap a pin to edit it.",
@@ -219,6 +220,10 @@
       }
     }
   },
+  "albumSettingsTitle": "Album settings",
+  "albumSettingsStorage": "Photo import mode",
+  "albumSettingsStorageHelp": "Overrides the app default for this album.",
+  "storageUseAppDefault": "App default",
   "storageCopy": "Copy into the app",
   "storageGalleryLink": "Gallery link",
   "addSlideTitle": "Add a slide",

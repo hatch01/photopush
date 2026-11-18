@@ -249,6 +249,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailReorder => 'Reorder';
 
   @override
+  String get detailAlbumSettings => 'Album settings';
+
+  @override
   String get detailEnterEditMode => 'Edit';
 
   @override
@@ -334,6 +337,19 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return 'Delete this slide?\n\nWarning: $_temp0 to it. Those links will be broken.';
   }
+
+  @override
+  String get albumSettingsTitle => 'Album settings';
+
+  @override
+  String get albumSettingsStorage => 'Photo import mode';
+
+  @override
+  String get albumSettingsStorageHelp =>
+      'Overrides the app default for this album.';
+
+  @override
+  String get storageUseAppDefault => 'App default';
 
   @override
   String get storageCopy => 'Copy into the app';

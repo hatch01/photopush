@@ -484,6 +484,12 @@ abstract class AppLocalizations {
   /// **'Reorder'**
   String get detailReorder;
 
+  /// No description provided for @detailAlbumSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Album settings'**
+  String get detailAlbumSettings;
+
   /// No description provided for @detailEnterEditMode.
   ///
   /// In en, this message translates to:
@@ -633,6 +639,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this slide?\n\nWarning: {count, plural, =1{1 pin on another slide links} other{{count} pins on other slides link}} to it. Those links will be broken.'**
   String deleteSlideBodyWithLinks(int count);
+
+  /// No description provided for @albumSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Album settings'**
+  String get albumSettingsTitle;
+
+  /// No description provided for @albumSettingsStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo import mode'**
+  String get albumSettingsStorage;
+
+  /// No description provided for @albumSettingsStorageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Overrides the app default for this album.'**
+  String get albumSettingsStorageHelp;
+
+  /// No description provided for @storageUseAppDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'App default'**
+  String get storageUseAppDefault;
 
   /// No description provided for @storageCopy.
   ///

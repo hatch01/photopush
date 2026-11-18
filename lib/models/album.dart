@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
+import 'image_source.dart';
 import 'pin.dart';
 import 'slide.dart';
 
@@ -13,6 +14,7 @@ class Album {
     DateTime? createdAt,
     DateTime? updatedAt,
     this.coverPath,
+    this.imageStorage,
     List<Slide>? slides,
   }) : id = id ?? const Uuid().v4(),
        name = _validateName(name),
@@ -36,6 +38,10 @@ class Album {
   final DateTime updatedAt;
 
   final String? coverPath;
+
+  /// Photo storage mode for this album, overriding the app default.
+  /// `null` means the app default applies.
+  final ImageStorageType? imageStorage;
 
   final List<Slide> slides;
 
@@ -161,6 +167,7 @@ class Album {
     DateTime? createdAt,
     DateTime? updatedAt,
     Object? coverPath = _sentinel,
+    Object? imageStorage = _sentinel,
     List<Slide>? slides,
   }) {
     return Album(
@@ -172,6 +179,9 @@ class Album {
       coverPath: identical(coverPath, _sentinel)
           ? this.coverPath
           : coverPath as String?,
+      imageStorage: identical(imageStorage, _sentinel)
+          ? this.imageStorage
+          : imageStorage as ImageStorageType?,
       slides: slides ?? this.slides,
     );
   }
@@ -184,6 +194,7 @@ class Album {
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
       if (coverPath != null) 'coverPath': coverPath,
+      if (imageStorage != null) 'imageStorage': imageStorage!.value,
       'slides': slides.map((slide) => slide.toJson()).toList(),
     };
   }
@@ -221,6 +232,9 @@ class Album {
       createdAt: createdAt,
       updatedAt: updatedAt,
       coverPath: json['coverPath'] as String?,
+      imageStorage: json['imageStorage'] is String
+          ? ImageStorageType.fromString(json['imageStorage'] as String)
+          : null,
       slides: slides,
     );
   }
@@ -234,11 +248,18 @@ class Album {
           id == other.id &&
           name == other.name &&
           coverPath == other.coverPath &&
+          imageStorage == other.imageStorage &&
           listEquals(slides, other.slides);
 
   @override
-  int get hashCode =>
-      Object.hash(version, id, name, coverPath, Object.hashAll(slides));
+  int get hashCode => Object.hash(
+    version,
+    id,
+    name,
+    coverPath,
+    imageStorage,
+    Object.hashAll(slides),
+  );
 
   @override
   String toString() =>

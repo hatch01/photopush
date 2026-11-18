@@ -16,6 +16,7 @@ void main() {
     Future<AlbumDetailController> build({
       required bool autoSave,
       List<Slide> slides = const [],
+      ImageStorageType? albumStorage,
     }) async {
       SharedPreferences.setMockInitialValues({
         'auto_save_enabled': autoSave,
@@ -24,7 +25,11 @@ void main() {
       settings = SettingsController(await SharedPreferences.getInstance());
       await settings.loadSettings();
 
-      final album = Album(name: 'Modes', slides: slides);
+      final album = Album(
+        name: 'Modes',
+        slides: slides,
+        imageStorage: albumStorage,
+      );
       await storageService.saveAlbum(album);
       return AlbumDetailController(
         initialAlbum: album,
@@ -112,6 +117,17 @@ void main() {
       final onDisk = await storageService.loadAlbum('Modes');
       expect(onDisk.albumOrNull!.slides.first.title, 'Edited');
       controller.dispose();
+    });
+
+    test('album storage mode overrides the app default', () async {
+      final controller = await build(autoSave: false);
+      expect(controller.effectiveImageStorage, ImageStorageType.gallery);
+
+      await controller.setAlbumImageStorage(ImageStorageType.internal);
+      expect(controller.effectiveImageStorage, ImageStorageType.internal);
+
+      await controller.setAlbumImageStorage(null);
+      expect(controller.effectiveImageStorage, ImageStorageType.gallery);
     });
 
     test('pin toolbox starts from the settings defaults', () async {

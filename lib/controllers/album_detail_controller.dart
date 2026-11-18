@@ -123,6 +123,20 @@ class AlbumDetailController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Storage mode used for new photos: the album override, else the app default.
+  ImageStorageType get effectiveImageStorage =>
+      _album.imageStorage ??
+      settingsController?.defaultImageStorage ??
+      ImageStorageType.internal;
+
+  /// Sets or clears (null) the album's own photo storage mode.
+  Future<void> setAlbumImageStorage(ImageStorageType? storage) async {
+    if (storage == _album.imageStorage) return;
+    _album = _album.copyWith(imageStorage: storage);
+    notifyListeners();
+    _markDirty();
+  }
+
   Album get album => _album;
   int get currentIndex => _currentIndex;
   bool get isSaving => _isSaving;
@@ -319,9 +333,7 @@ class AlbumDetailController extends ChangeNotifier {
 
       final ImageSource imageSource;
       final shouldStoreInternal =
-          storeInApp ??
-          (settingsController?.defaultImageStorage ==
-              ImageStorageType.internal);
+          storeInApp ?? (effectiveImageStorage == ImageStorageType.internal);
 
       if (shouldStoreInternal) {
         final imagesDir = await _storageService.getImagesDirectory(_album.name);

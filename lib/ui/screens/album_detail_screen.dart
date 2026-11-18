@@ -203,8 +203,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
       isScrollControlled: true,
       builder: (ctx) => AddSlideBottomSheet(
         defaultStoreInApp:
-            widget.settingsController.defaultImageStorage ==
-            ImageStorageType.internal,
+            _controller.effectiveImageStorage == ImageStorageType.internal,
       ),
     );
 
@@ -420,6 +419,13 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
     );
   }
 
+  Future<void> _handleAlbumSettings() async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => _AlbumSettingsDialog(controller: _controller),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -542,6 +548,9 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
               case 'reorder':
                 _handleReorder();
                 break;
+              case 'album':
+                _handleAlbumSettings();
+                break;
               case 'delete':
                 _handleDeleteSlide();
                 break;
@@ -552,6 +561,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
               _menuItem('goto', Icons.shortcut_rounded, l10n.detailGoTo),
             if (hasSlides && isEditMode)
               _menuItem('reorder', Icons.grid_view_rounded, l10n.detailReorder),
+            _menuItem('album', Icons.tune_rounded, l10n.detailAlbumSettings),
             if (hasSlides && isEditMode) ...[
               const PopupMenuDivider(),
               _menuItem(
@@ -777,6 +787,73 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _AlbumSettingsDialog extends StatelessWidget {
+  const _AlbumSettingsDialog({required this.controller});
+
+  final AlbumDetailController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final current = controller.album.imageStorage;
+        return AlertDialog(
+          title: Text(l10n.albumSettingsTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.albumSettingsStorage,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.albumSettingsStorageHelp,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              RadioGroup<ImageStorageType?>(
+                groupValue: current,
+                onChanged: controller.setAlbumImageStorage,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RadioListTile<ImageStorageType?>(
+                      contentPadding: EdgeInsets.zero,
+                      value: null,
+                      title: Text(l10n.storageUseAppDefault),
+                    ),
+                    RadioListTile<ImageStorageType?>(
+                      contentPadding: EdgeInsets.zero,
+                      value: ImageStorageType.internal,
+                      title: Text(l10n.storageCopy),
+                    ),
+                    RadioListTile<ImageStorageType?>(
+                      contentPadding: EdgeInsets.zero,
+                      value: ImageStorageType.gallery,
+                      title: Text(l10n.storageGalleryLink),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(MaterialLocalizations.of(context).okButtonLabel),
+            ),
+          ],
+        );
+      },
     );
   }
 }
