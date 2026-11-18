@@ -12,11 +12,15 @@ class PinView extends StatefulWidget {
     required this.pin,
     required this.onTap,
     this.onLongPress,
+    this.showBubbleOnTap = true,
   });
 
   final Pin pin;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
+
+  /// Whether tapping toggles the text bubble (view mode only).
+  final bool showBubbleOnTap;
 
   static const double baseDiameter = 24.0;
 
@@ -38,7 +42,7 @@ class _PinViewState extends State<PinView> {
   bool _showBubble = false;
 
   void _handleTap() {
-    if (widget.pin.hasText) {
+    if (widget.showBubbleOnTap && widget.pin.hasText) {
       setState(() => _showBubble = !_showBubble);
     }
     widget.onTap();
@@ -60,7 +64,7 @@ class _PinViewState extends State<PinView> {
         clipBehavior: Clip.none,
         alignment: Alignment.center,
         children: [
-          if (_showBubble && pin.hasText)
+          if (_showBubble && widget.showBubbleOnTap && pin.hasText)
             Positioned(
               bottom: hitSize / 2 + diameter / 2 + 4,
               child: Material(

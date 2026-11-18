@@ -30,6 +30,7 @@ class AlbumDetailController extends ChangeNotifier {
   int _currentIndex;
   bool _isSaving = false;
   bool _showCommentView = false;
+  bool _isEditMode = false;
   final List<int> _navigationHistory = [];
 
   /// Builds the default title of a new slide from its 1-based position.
@@ -68,6 +69,15 @@ class AlbumDetailController extends ChangeNotifier {
       _isSaving = false;
       notifyListeners();
     }
+  }
+
+  /// In edit mode, taps place and edit pins; in view mode they follow links.
+  bool get isEditMode => _isEditMode;
+
+  Future<void> setEditMode(bool enabled) async {
+    if (enabled == _isEditMode) return;
+    _isEditMode = enabled;
+    notifyListeners();
   }
 
   Album get album => _album;
@@ -130,7 +140,9 @@ class AlbumDetailController extends ChangeNotifier {
 
   void goBackInHistory() {
     if (_navigationHistory.isNotEmpty) {
-      _currentIndex = _navigationHistory.removeLast();
+      final previous = _navigationHistory.removeLast();
+      if (previous < 0 || previous >= slides.length) return;
+      _currentIndex = previous;
       _showCommentView = false;
       notifyListeners();
     }
@@ -164,6 +176,8 @@ class AlbumDetailController extends ChangeNotifier {
       updatedAt: DateTime.now().toUtc(),
     );
 
+    // History stores indices, which are meaningless after a reorder.
+    _navigationHistory.clear();
     notifyListeners();
     _triggerAutoSave();
   }
@@ -391,6 +405,7 @@ class AlbumDetailController extends ChangeNotifier {
     if (_currentIndex >= newSlides.length) {
       _currentIndex = newSlides.length - 1;
     }
+    _navigationHistory.clear();
     notifyListeners();
   }
 

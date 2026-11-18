@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../l10n/l10n.dart';
 import '../../models/models.dart';
+import '../../l10n/l10n.dart';
 
 class CommentSlideView extends StatelessWidget {
-  const CommentSlideView({
-    super.key,
-    required this.slide,
-    required this.onEditComment,
-  });
+  const CommentSlideView({super.key, required this.slide, this.onEditComment});
 
   final Slide slide;
-  final VoidCallback onEditComment;
+
+  /// Opens the comment editor; `null` hides the button (view mode).
+  final VoidCallback? onEditComment;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +35,7 @@ class CommentSlideView extends StatelessWidget {
                 color: colorScheme.primary.withValues(alpha: 0.6),
               ),
               const SizedBox(height: 16),
-              if (text.isNotEmpty)
+              if (text.isNotEmpty || onEditComment == null)
                 Text(
                   text,
                   style: theme.textTheme.headlineSmall?.copyWith(
@@ -67,11 +65,14 @@ class CommentSlideView extends StatelessWidget {
                     ),
                   ),
                 ),
-              OutlinedButton.icon(
-                onPressed: onEditComment,
-                icon: const Icon(Icons.edit_outlined),
-                label: Text(text.isEmpty ? l10n.commentAdd : l10n.commentEdit),
-              ),
+              if (onEditComment != null)
+                OutlinedButton.icon(
+                  onPressed: onEditComment,
+                  icon: const Icon(Icons.edit_outlined),
+                  label: Text(
+                    text.isEmpty ? l10n.commentAdd : l10n.commentEdit,
+                  ),
+                ),
             ],
           ),
         ),

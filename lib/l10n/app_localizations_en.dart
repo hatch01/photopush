@@ -246,6 +246,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailReorder => 'Reorder';
 
   @override
+  String get detailEnterEditMode => 'Edit';
+
+  @override
+  String get detailExitEditMode => 'Done editing';
+
+  @override
+  String get detailEditModeBanner =>
+      'Edit mode: tap the photo to place a pin, tap a pin to edit it.';
+
+  @override
   String get detailBack => 'Back';
 
   @override

@@ -116,6 +116,9 @@ void main() {
 
       expect(find.text('Slide 1'), findsOneWidget);
 
+      await tester.tap(find.byTooltip('Edit'));
+      await tester.pump();
+
       await tester.tap(find.text('Slide 1'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
@@ -142,6 +145,9 @@ void main() {
       await pumpScreen(tester);
 
       expect(find.text('Slide to delete'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Edit'));
+      await tester.pump();
 
       await tester.tap(find.byType(PopupMenuButton<String>));
       await tester.pumpAndSettle();

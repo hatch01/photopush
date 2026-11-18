@@ -100,56 +100,58 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('tapping image opens pin editor and creates a pin', (
-      tester,
-    ) async {
-      await pumpSlide(tester);
+    testWidgets(
+      'tapping image in edit mode opens pin editor and creates a pin',
+      (tester) async {
+        await controller.setEditMode(true);
+        await pumpSlide(tester);
 
-      // Let the real image decode so the pins layer gets the image's size.
-      for (
-        var i = 0;
-        i < 20 && tester.getSize(find.byType(Image)).isEmpty;
-        i++
-      ) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        // Let the real image decode so the pins layer gets the image's size.
+        for (
+          var i = 0;
+          i < 20 && tester.getSize(find.byType(Image)).isEmpty;
+          i++
+        ) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 50)),
+          );
+          await tester.pump();
+        }
+
+        expect(find.byType(PinView), findsNothing);
+
+        final gestureDetector = find.byWidgetPredicate(
+          (widget) => widget is GestureDetector && widget.onTapUp != null,
         );
+
+        // We extract the onTapUp callback directly because tapping through
+        // the Stack sometimes fails to hit the background detector in tests.
+        final GestureDetector gd = tester.widget(gestureDetector.first);
+        gd.onTapUp!(
+          TapUpDetails(
+            kind: PointerDeviceKind.touch,
+            globalPosition: const Offset(400, 300),
+            localPosition: const Offset(400, 300),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byType(PinEditorDialog), findsOneWidget);
+        expect(find.text('Edit pin'), findsOneWidget);
+
+        await tester.enterText(find.byType(TextField).last, 'Bulle de texte');
         await tester.pump();
-      }
 
-      expect(find.byType(PinView), findsNothing);
+        await tester.tap(find.text('Save'));
+        await tester.pumpAndSettle();
 
-      final gestureDetector = find.byWidgetPredicate(
-        (widget) => widget is GestureDetector && widget.onTapUp != null,
-      );
+        expect(find.byType(PinView), findsOneWidget);
+        expect(controller.currentSlide!.pins.length, 1);
+        final createdPin = controller.currentSlide!.pins.first;
 
-      // We extract the onTapUp callback directly because tapping through
-      // the Stack sometimes fails to hit the background detector in tests.
-      final GestureDetector gd = tester.widget(gestureDetector.first);
-      gd.onTapUp!(
-        TapUpDetails(
-          kind: PointerDeviceKind.touch,
-          globalPosition: const Offset(400, 300),
-          localPosition: const Offset(400, 300),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(PinEditorDialog), findsOneWidget);
-      expect(find.text('Edit pin'), findsOneWidget);
-
-      await tester.enterText(find.byType(TextField).last, 'Bulle de texte');
-      await tester.pump();
-
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(PinView), findsOneWidget);
-      expect(controller.currentSlide!.pins.length, 1);
-      final createdPin = controller.currentSlide!.pins.first;
-
-      expect(createdPin.text, 'Bulle de texte');
-    });
+        expect(createdPin.text, 'Bulle de texte');
+      },
+    );
 
     testWidgets('tapping an existing pin opens its bubble', (tester) async {
       await controller.addPin(Pin(x: 0.5, y: 0.5, text: 'Secret !'));
@@ -197,6 +199,49 @@ void main() {
 
       expect(find.byType(PinView), findsNothing);
       expect(controller.currentSlide!.pins.isEmpty, isTrue);
+    });
+
+    testWidgets('in view mode, tapping a linked pin follows it with history', (
+      tester,
+    ) async {
+      await controller.addCommentSlide(commentText: 'Target');
+      final targetId = controller.slides[1].id;
+      controller.goToSlide(0);
+      await controller.addPin(Pin(x: 0.5, y: 0.5, targetSlideId: targetId));
+      final slide = controller.slides[0];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SizedBox(
+              width: 800,
+              height: 600,
+              child: PhotoSlideView(
+                slide: slide,
+                controller: controller,
+                onToggleComment: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final GestureDetector pinGd = tester.widget(
+        find
+            .descendant(
+              of: find.byType(PinView),
+              matching: find.byType(GestureDetector),
+            )
+            .first,
+      );
+      pinGd.onTap!();
+      await tester.pump();
+
+      expect(controller.currentIndex, 1);
+      expect(controller.canGoBack, isTrue);
     });
   });
 }

@@ -1,0 +1,79 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:photopush/controllers/album_detail_controller.dart';
+import 'package:photopush/controllers/settings_controller.dart';
+import 'package:photopush/models/models.dart';
+import 'package:photopush/services/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  group('AlbumDetailController (edit mode, saving, links)', () {
+    late Directory tempRootDir;
+    late AlbumStorageService storageService;
+    late SettingsController settings;
+
+    Future<AlbumDetailController> build({
+      required bool autoSave,
+      List<Slide> slides = const [],
+    }) async {
+      SharedPreferences.setMockInitialValues({
+        'auto_save_enabled': autoSave,
+        'default_image_storage': 'gallery',
+      });
+      settings = SettingsController(await SharedPreferences.getInstance());
+      await settings.loadSettings();
+
+      final album = Album(name: 'Modes', slides: slides);
+      await storageService.saveAlbum(album);
+      return AlbumDetailController(
+        initialAlbum: album,
+        storageService: storageService,
+        settingsController: settings,
+      );
+    }
+
+    setUp(() {
+      tempRootDir = Directory.systemTemp.createTempSync('detail_modes_test_');
+      storageService = AlbumStorageService(
+        baseDirectoryResolver: () async => tempRootDir,
+      );
+    });
+
+    tearDown(() {
+      if (tempRootDir.existsSync()) tempRootDir.deleteSync(recursive: true);
+    });
+
+    test('following a pin link records history and back returns', () async {
+      final controller = await build(
+        autoSave: false,
+        slides: [
+          Slide(id: 'a', type: SlideType.comment, title: 'A'),
+          Slide(id: 'b', type: SlideType.comment, title: 'B'),
+          Slide(id: 'c', type: SlideType.comment, title: 'C'),
+        ],
+      );
+
+      controller.navigateToSlideViaLink(2);
+      expect(controller.currentIndex, 2);
+      expect(controller.canGoBack, isTrue);
+
+      controller.goBackInHistory();
+      expect(controller.currentIndex, 0);
+      expect(controller.canGoBack, isFalse);
+    });
+
+    test('reordering clears the link history', () async {
+      final controller = await build(
+        autoSave: false,
+        slides: [
+          Slide(id: 'a', type: SlideType.comment, title: 'A'),
+          Slide(id: 'b', type: SlideType.comment, title: 'B'),
+        ],
+      );
+      controller.navigateToSlideViaLink(1);
+      await controller.reorderSlides(0, 1);
+      expect(controller.canGoBack, isFalse);
+    });
+  });
+}

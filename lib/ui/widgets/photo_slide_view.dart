@@ -10,6 +10,11 @@ import 'pin_view.dart';
 
 /// View displaying a photo slide with fallback handling for missing images
 /// and interactive pins overlay.
+///
+/// Behaviour depends on [AlbumDetailController.isEditMode]:
+/// - view mode: tapping the photo calls [onTapBackground] (immersion),
+///   tapping a pin shows its bubble and follows its link;
+/// - edit mode: tapping the photo places a pin, tapping a pin edits it.
 class PhotoSlideView extends StatefulWidget {
   const PhotoSlideView({
     super.key,
@@ -39,6 +44,8 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
       TransformationController();
   TapDownDetails? _doubleTapDetails;
   late Future<File?> _imageFuture;
+
+  bool get _isEditMode => widget.controller.isEditMode;
 
   @override
   void initState() {
@@ -90,7 +97,7 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
   /// Handles a tap on the painted image. [imageSize] is the size of the
   /// image as laid out, so the normalized coordinates are image-relative.
   Future<void> _handleImageTap(TapUpDetails details, Size imageSize) async {
-    if (widget.isImmersive) {
+    if (!_isEditMode || widget.isImmersive) {
       widget.onTapBackground?.call();
       return;
     }
@@ -147,12 +154,17 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
   }
 
   void _handlePinTap(Pin pin) {
+    if (_isEditMode) {
+      _openPinEditor(pin);
+      return;
+    }
     if (pin.hasLink && pin.targetSlideId != null) {
       final targetIndex = widget.controller.slides.indexWhere(
         (s) => s.id == pin.targetSlideId,
       );
       if (targetIndex != -1) {
-        widget.controller.goToSlide(targetIndex);
+        // Pushes the current slide on the link history so ↩ can return.
+        widget.controller.navigateToSlideViaLink(targetIndex);
       }
     }
   }
@@ -166,7 +178,7 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          if (_pinsVisible)
+          if (_pinsVisible || _isEditMode)
             ...widget.slide.pins.map((pin) {
               final hitSize = PinView.hitSizeFor(pin);
               return Positioned(
@@ -175,6 +187,7 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
                 top: pin.y * imageSize.height - hitSize / 2,
                 child: PinView(
                   pin: pin,
+                  showBubbleOnTap: !_isEditMode,
                   onTap: () => _handlePinTap(pin),
                   onLongPress: () => _openPinEditor(pin),
                 ),
@@ -190,6 +203,7 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
+    final showOverlays = !widget.isImmersive;
 
     return Stack(
       children: [
@@ -291,7 +305,7 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
           ),
         ),
 
-        if (widget.slide.image != null)
+        if (showOverlays && widget.slide.image != null)
           Positioned(
             left: 16,
             top: 16,
@@ -323,26 +337,27 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
             ),
           ),
 
-        Positioned(
-          left: 16,
-          bottom: 16,
-          child: FloatingActionButton.small(
-            heroTag: null,
-            backgroundColor: colorScheme.surfaceContainerHighest.withValues(
-              alpha: 0.8,
-            ),
-            onPressed: () => setState(() => _pinsVisible = !_pinsVisible),
-            tooltip: _pinsVisible ? l10n.photoHidePins : l10n.photoShowPins,
-            child: Icon(
-              _pinsVisible
-                  ? Icons.visibility_outlined
-                  : Icons.visibility_off_outlined,
-              color: colorScheme.onSurfaceVariant,
+        if (showOverlays && !_isEditMode && widget.slide.hasPins)
+          Positioned(
+            left: 16,
+            bottom: 16,
+            child: FloatingActionButton.small(
+              heroTag: null,
+              backgroundColor: colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.8,
+              ),
+              onPressed: () => setState(() => _pinsVisible = !_pinsVisible),
+              tooltip: _pinsVisible ? l10n.photoHidePins : l10n.photoShowPins,
+              child: Icon(
+                _pinsVisible
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                color: colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
-        ),
 
-        if (widget.slide.hasComment)
+        if (showOverlays && widget.slide.hasComment)
           Positioned(
             right: 16,
             bottom: 16,

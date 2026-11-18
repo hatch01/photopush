@@ -478,6 +478,24 @@ abstract class AppLocalizations {
   /// **'Reorder'**
   String get detailReorder;
 
+  /// No description provided for @detailEnterEditMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get detailEnterEditMode;
+
+  /// No description provided for @detailExitEditMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Done editing'**
+  String get detailExitEditMode;
+
+  /// No description provided for @detailEditModeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit mode: tap the photo to place a pin, tap a pin to edit it.'**
+  String get detailEditModeBanner;
+
   /// No description provided for @detailBack.
   ///
   /// In en, this message translates to:

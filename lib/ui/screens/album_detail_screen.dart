@@ -33,6 +33,8 @@ class ZoomableScrollPhysics extends ScrollPhysics {
   }
 }
 
+/// The screen has two modes: view (browse, follow pin links, immersion) and
+/// edit (place and edit pins, edit titles and comments, delete slides).
 class AlbumDetailScreen extends StatefulWidget {
   const AlbumDetailScreen({
     super.key,
@@ -130,6 +132,13 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
         );
       }
     });
+  }
+
+  /// Tap on the slide background: toggles immersion in view mode, and only
+  /// leaves immersion in edit mode (taps there are for placing pins).
+  void _handleBackgroundTap() {
+    if (_controller.isEditMode && !_isImmersive) return;
+    _toggleImmersiveMode();
   }
 
   Future<void> _handleAddSlide() async {
@@ -357,174 +366,208 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final l10n = context.l10n;
-
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
-        final slide = _controller.currentSlide;
         final hasSlides = _controller.hasSlides;
 
         return Scaffold(
           backgroundColor: Colors.black,
-          appBar: _isImmersive
-              ? null
-              : AppBar(
-                  title: InkWell(
-                    onTap: hasSlides ? _handleEditTitle : null,
-                    borderRadius: BorderRadius.circular(8),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            slide != null
-                                ? slide.title
-                                : _controller.album.name,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          if (hasSlides)
-                            Text(
-                              l10n.detailSlideCounter(
-                                _controller.currentIndex + 1,
-                                _controller.slides.length,
-                              ),
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  actions: [
-                    if (hasSlides)
-                      IconButton(
-                        icon: const Icon(Icons.fullscreen),
-                        tooltip: l10n.detailFullscreen,
-                        onPressed: _toggleImmersiveMode,
-                      ),
-                    if (slide != null && slide.isPhoto && slide.hasComment)
-                      IconButton(
-                        icon: Icon(
-                          _controller.showCommentView
-                              ? Icons.photo_outlined
-                              : Icons.notes_outlined,
-                        ),
-                        tooltip: _controller.showCommentView
-                            ? l10n.detailShowPhoto
-                            : l10n.detailShowComment,
-                        onPressed: _controller.toggleCommentView,
-                      ),
-                    if (hasSlides)
-                      PopupMenuButton<String>(
-                        tooltip: l10n.detailSlideOptions,
-                        onSelected: (val) {
-                          switch (val) {
-                            case 'goto':
-                              _handleGoTo();
-                              break;
-                            case 'reorder':
-                              _handleReorder();
-                              break;
-                            case 'delete':
-                              _handleDeleteSlide();
-                              break;
-                          }
-                        },
-                        itemBuilder: (ctx) => [
-                          PopupMenuItem(
-                            value: 'goto',
-                            child: Row(
-                              children: [
-                                const Icon(Icons.shortcut_rounded),
-                                const SizedBox(width: 12),
-                                Text(l10n.detailGoTo),
-                              ],
-                            ),
-                          ),
-                          PopupMenuItem(
-                            value: 'reorder',
-                            child: Row(
-                              children: [
-                                const Icon(Icons.grid_view_rounded),
-                                const SizedBox(width: 12),
-                                Text(l10n.detailReorder),
-                              ],
-                            ),
-                          ),
-                          const PopupMenuDivider(),
-                          PopupMenuItem(
-                            value: 'delete',
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.delete_outline,
-                                  color: colorScheme.error,
-                                ),
-                                const SizedBox(width: 12),
-                                Text(
-                                  l10n.commonDelete,
-                                  style: TextStyle(color: colorScheme.error),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
-          body: hasSlides
-              ? Stack(
-                  children: [
-                    PageView.builder(
-                      physics: ZoomableScrollPhysics(
-                        isZoomed: () => _isImageZoomed,
-                      ),
-                      controller: _pageController,
-                      onPageChanged: _onPageChanged,
-                      itemBuilder: (context, index) {
-                        final normalizedIndex =
-                            index % _controller.slides.length;
-                        final currentSlide =
-                            _controller.slides[normalizedIndex];
-                        return _buildSlideBody(currentSlide);
-                      },
-                    ),
-
-                    if (_controller.canGoBack && !_isImmersive)
-                      Positioned(
-                        top: 16,
-                        right: 16,
-                        child: FloatingActionButton.small(
-                          heroTag: 'history_back',
-                          backgroundColor: colorScheme.primaryContainer,
-                          onPressed: () {
-                            _controller.goBackInHistory();
-                          },
-                          tooltip: l10n.detailBack,
-                          child: Icon(
-                            Icons.keyboard_return_rounded,
-                            color: colorScheme.onPrimaryContainer,
-                          ),
-                        ),
-                      ),
-                  ],
-                )
-              : _buildEmptyAlbumBody(),
+          appBar: _isImmersive ? null : _buildAppBar(),
+          body: hasSlides ? _buildSlides() : _buildEmptyAlbumBody(),
           bottomNavigationBar: (hasSlides && !_isImmersive)
               ? _buildBottomBar()
               : null,
         );
       },
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar() {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final l10n = context.l10n;
+    final slide = _controller.currentSlide;
+    final hasSlides = _controller.hasSlides;
+    final isEditMode = _controller.isEditMode;
+
+    return AppBar(
+      backgroundColor: isEditMode ? colorScheme.secondaryContainer : null,
+      title: InkWell(
+        onTap: hasSlides && isEditMode ? _handleEditTitle : null,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      slide != null ? slide.title : _controller.album.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (hasSlides && isEditMode) ...[
+                    const SizedBox(width: 6),
+                    const Icon(Icons.edit_outlined, size: 16),
+                  ],
+                ],
+              ),
+              if (hasSlides)
+                Text(
+                  l10n.detailSlideCounter(
+                    _controller.currentIndex + 1,
+                    _controller.slides.length,
+                  ),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        if (hasSlides)
+          IconButton(
+            icon: Icon(isEditMode ? Icons.check : Icons.edit_outlined),
+            tooltip: isEditMode
+                ? l10n.detailExitEditMode
+                : l10n.detailEnterEditMode,
+            onPressed: () => _controller.setEditMode(!isEditMode),
+          ),
+        if (hasSlides && !isEditMode)
+          IconButton(
+            icon: const Icon(Icons.fullscreen),
+            tooltip: l10n.detailFullscreen,
+            onPressed: _toggleImmersiveMode,
+          ),
+        if (slide != null && slide.isPhoto && slide.hasComment)
+          IconButton(
+            icon: Icon(
+              _controller.showCommentView
+                  ? Icons.photo_outlined
+                  : Icons.notes_outlined,
+            ),
+            tooltip: _controller.showCommentView
+                ? l10n.detailShowPhoto
+                : l10n.detailShowComment,
+            onPressed: _controller.toggleCommentView,
+          ),
+        PopupMenuButton<String>(
+          tooltip: l10n.detailSlideOptions,
+          onSelected: (val) {
+            switch (val) {
+              case 'goto':
+                _handleGoTo();
+                break;
+              case 'reorder':
+                _handleReorder();
+                break;
+              case 'delete':
+                _handleDeleteSlide();
+                break;
+            }
+          },
+          itemBuilder: (ctx) => [
+            if (hasSlides)
+              _menuItem('goto', Icons.shortcut_rounded, l10n.detailGoTo),
+            if (hasSlides && isEditMode)
+              _menuItem('reorder', Icons.grid_view_rounded, l10n.detailReorder),
+            if (hasSlides && isEditMode) ...[
+              const PopupMenuDivider(),
+              _menuItem(
+                'delete',
+                Icons.delete_outline,
+                l10n.commonDelete,
+                color: colorScheme.error,
+              ),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  PopupMenuItem<String> _menuItem(
+    String value,
+    IconData icon,
+    String label, {
+    Color? color,
+  }) {
+    return PopupMenuItem(
+      value: value,
+      child: Row(
+        children: [
+          Icon(icon, color: color),
+          const SizedBox(width: 12),
+          Text(label, style: color != null ? TextStyle(color: color) : null),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSlides() {
+    final colorScheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
+
+    return Stack(
+      children: [
+        PageView.builder(
+          physics: ZoomableScrollPhysics(isZoomed: () => _isImageZoomed),
+          controller: _pageController,
+          onPageChanged: _onPageChanged,
+          itemBuilder: (context, index) {
+            final normalizedIndex = index % _controller.slides.length;
+            final currentSlide = _controller.slides[normalizedIndex];
+            return _buildSlideBody(currentSlide);
+          },
+        ),
+
+        if (_controller.isEditMode && !_isImmersive)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: Material(
+              color: colorScheme.secondaryContainer.withValues(alpha: 0.9),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+                child: Text(
+                  l10n.detailEditModeBanner,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: colorScheme.onSecondaryContainer,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+        if (_controller.canGoBack && !_isImmersive)
+          Positioned(
+            top: 16,
+            right: 16,
+            child: FloatingActionButton.small(
+              heroTag: 'history_back',
+              backgroundColor: colorScheme.primaryContainer,
+              onPressed: _controller.goBackInHistory,
+              tooltip: l10n.detailBack,
+              child: Icon(
+                Icons.keyboard_return_rounded,
+                color: colorScheme.onPrimaryContainer,
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -575,10 +618,10 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
     if (slide.isComment || _controller.showCommentView) {
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: _toggleImmersiveMode,
+        onTap: _handleBackgroundTap,
         child: CommentSlideView(
           slide: slide,
-          onEditComment: _handleEditComment,
+          onEditComment: _controller.isEditMode ? _handleEditComment : null,
         ),
       );
     }
@@ -588,7 +631,7 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
       controller: _controller,
       isImmersive: _isImmersive,
       onToggleComment: _controller.toggleCommentView,
-      onTapBackground: _toggleImmersiveMode,
+      onTapBackground: _handleBackgroundTap,
       onZoomChanged: (isZoomed) {
         _isImageZoomed = isZoomed;
       },
