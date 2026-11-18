@@ -38,11 +38,21 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
   final TransformationController _transformationController =
       TransformationController();
   TapDownDetails? _doubleTapDetails;
+  late Future<File?> _imageFuture;
 
   @override
   void initState() {
     super.initState();
     _transformationController.addListener(_onTransformationChanged);
+    _imageFuture = widget.controller.resolveImageFile(widget.slide.image);
+  }
+
+  @override
+  void didUpdateWidget(covariant PhotoSlideView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.slide.image != widget.slide.image) {
+      _imageFuture = widget.controller.resolveImageFile(widget.slide.image);
+    }
   }
 
   void _onTransformationChanged() {
@@ -77,20 +87,23 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
     }
   }
 
-  Future<void> _handleImageTap(
-    TapUpDetails details,
-    BoxConstraints constraints,
-  ) async {
+  /// Handles a tap on the painted image. [imageSize] is the size of the
+  /// image as laid out, so the normalized coordinates are image-relative.
+  Future<void> _handleImageTap(TapUpDetails details, Size imageSize) async {
     if (widget.isImmersive) {
       widget.onTapBackground?.call();
       return;
     }
+    if (imageSize.isEmpty) return;
 
-    final x = details.localPosition.dx / constraints.maxWidth;
-    final y = details.localPosition.dy / constraints.maxHeight;
-
-    final normalizedX = x.clamp(0.0, 1.0);
-    final normalizedY = y.clamp(0.0, 1.0);
+    final normalizedX = (details.localPosition.dx / imageSize.width).clamp(
+      0.0,
+      1.0,
+    );
+    final normalizedY = (details.localPosition.dy / imageSize.height).clamp(
+      0.0,
+      1.0,
+    );
 
     final newPin = Pin(
       x: normalizedX,
@@ -144,6 +157,34 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
     }
   }
 
+  Widget _buildPinsLayer(BoxConstraints box) {
+    final imageSize = Size(box.maxWidth, box.maxHeight);
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapUp: (details) => _handleImageTap(details, imageSize),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          if (_pinsVisible)
+            ...widget.slide.pins.map((pin) {
+              final hitSize = PinView.hitSizeFor(pin);
+              return Positioned(
+                key: ValueKey(pin.id),
+                left: pin.x * imageSize.width - hitSize / 2,
+                top: pin.y * imageSize.height - hitSize / 2,
+                child: PinView(
+                  pin: pin,
+                  onTap: () => _handlePinTap(pin),
+                  onLongPress: () => _openPinEditor(pin),
+                ),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -154,69 +195,51 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
       children: [
         Positioned.fill(
           child: FutureBuilder<File?>(
-            future: widget.controller.resolveImageFile(widget.slide.image),
+            future: _imageFuture,
             builder: (context, snapshot) {
               final file = snapshot.data;
 
-              if (file != null && file.existsSync()) {
-                return Center(
-                  child: GestureDetector(
-                    onDoubleTapDown: _handleDoubleTapDown,
-                    onDoubleTap: _handleDoubleTap,
-                    child: InteractiveViewer(
-                      transformationController: _transformationController,
-                      minScale: 1.0,
-                      maxScale: 6.0,
-                      clipBehavior: Clip.none,
-                      boundaryMargin: EdgeInsets.all(
-                        MediaQuery.of(context).size.height,
-                      ), // Allow panning outside the strict constraints
-                      onInteractionEnd: (details) {
-                        if (_transformationController.value
-                                .getMaxScaleOnAxis() <=
-                            1.01) {
-                          _transformationController.value = Matrix4.identity();
-                        }
-                      },
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          return GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTapUp: (details) =>
-                                _handleImageTap(details, constraints),
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                // The image sizes itself to fit the constraints while maintaining aspect ratio.
-                                // The Stack shrink-wraps it, giving us the exact painted dimensions.
-                                Image.file(file, fit: BoxFit.contain),
-
-                                if (_pinsVisible)
-                                  ...widget.slide.pins.map((pin) {
-                                    return Positioned(
-                                      left:
-                                          (pin.x * constraints.maxWidth) -
-                                          (16.0 * pin.size),
-                                      top:
-                                          (pin.y * constraints.maxHeight) -
-                                          (32.0 * pin.size),
-                                      child: GestureDetector(
-                                        onLongPress: () => _openPinEditor(pin),
-                                        child: PinView(
-                                          pin: pin,
-                                          onTap: () => _handlePinTap(pin),
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                              ],
+              if (file != null) {
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: widget.onTapBackground,
+                  onDoubleTapDown: _handleDoubleTapDown,
+                  onDoubleTap: _handleDoubleTap,
+                  child: InteractiveViewer(
+                    transformationController: _transformationController,
+                    minScale: 1.0,
+                    maxScale: 6.0,
+                    clipBehavior: Clip.none,
+                    boundaryMargin: EdgeInsets.all(
+                      MediaQuery.of(context).size.height,
+                    ), // Allow panning outside the strict constraints
+                    onInteractionEnd: (details) {
+                      if (_transformationController.value.getMaxScaleOnAxis() <=
+                          1.01) {
+                        _transformationController.value = Matrix4.identity();
+                      }
+                    },
+                    child: Center(
+                      // The Stack shrink-wraps the painted image, so the
+                      // pins layer gets exactly the image's size.
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Image.file(file, fit: BoxFit.contain),
+                          Positioned.fill(
+                            child: LayoutBuilder(
+                              builder: (context, box) => _buildPinsLayer(box),
                             ),
-                          );
-                        },
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 );
+              }
+
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const SizedBox.shrink();
               }
 
               return Center(

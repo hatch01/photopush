@@ -105,6 +105,18 @@ void main() {
     ) async {
       await pumpSlide(tester);
 
+      // Let the real image decode so the pins layer gets the image's size.
+      for (
+        var i = 0;
+        i < 20 && tester.getSize(find.byType(Image)).isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+
       expect(find.byType(PinView), findsNothing);
 
       final gestureDetector = find.byWidgetPredicate(
@@ -168,7 +180,7 @@ void main() {
 
       expect(find.byType(PinView), findsOneWidget);
 
-      final pinGestureFinder = find.ancestor(
+      final pinGestureFinder = find.descendant(
         of: find.byType(PinView),
         matching: find.byType(GestureDetector),
       );
