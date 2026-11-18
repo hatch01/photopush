@@ -748,6 +748,18 @@ abstract class AppLocalizations {
   /// **'Read comment'**
   String get photoReadComment;
 
+  /// No description provided for @pinToolboxColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin color'**
+  String get pinToolboxColor;
+
+  /// No description provided for @pinToolboxSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin size'**
+  String get pinToolboxSize;
+
   /// No description provided for @pinEditorTitle.
   ///
   /// In en, this message translates to:

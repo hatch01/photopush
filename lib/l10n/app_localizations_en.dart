@@ -396,6 +396,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoReadComment => 'Read comment';
 
   @override
+  String get pinToolboxColor => 'Pin color';
+
+  @override
+  String get pinToolboxSize => 'Pin size';
+
+  @override
   String get pinEditorTitle => 'Edit pin';
 
   @override

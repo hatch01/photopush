@@ -75,5 +75,16 @@ void main() {
       await controller.reorderSlides(0, 1);
       expect(controller.canGoBack, isFalse);
     });
+
+    test('pin toolbox starts from the settings defaults', () async {
+      final controller = await build(autoSave: false);
+      expect(controller.pinToolColor, settings.defaultPinColor);
+      expect(controller.pinToolSize, settings.defaultPinSize);
+
+      controller.setPinToolColor(PinColor.blue);
+      controller.setPinToolSize(5);
+      expect(controller.pinToolColor, PinColor.blue);
+      expect(controller.pinToolSize, 3.0);
+    });
   });
 }

@@ -115,10 +115,8 @@ class _PhotoSlideViewState extends State<PhotoSlideView> {
     final newPin = Pin(
       x: normalizedX,
       y: normalizedY,
-      color:
-          widget.controller.settingsController?.defaultPinColor ??
-          PinColor.yellow,
-      size: widget.controller.settingsController?.defaultPinSize ?? 1.5,
+      color: widget.controller.pinToolColor,
+      size: widget.controller.pinToolSize,
     );
 
     await _openPinEditor(newPin, isNew: true);

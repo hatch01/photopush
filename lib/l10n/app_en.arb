@@ -245,6 +245,8 @@
   "photoHidePins": "Hide pins",
   "photoShowPins": "Show pins",
   "photoReadComment": "Read comment",
+  "pinToolboxColor": "Pin color",
+  "pinToolboxSize": "Pin size",
   "pinEditorTitle": "Edit pin",
   "pinEditorColor": "Color:",
   "pinEditorSize": "Size:",

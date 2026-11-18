@@ -19,7 +19,9 @@ class AlbumDetailController extends ChangeNotifier {
        _storageService = storageService ?? AlbumStorageService(),
        _imageProcessor = imageProcessor ?? const ImageProcessorService(),
        _imagePicker = imagePicker ?? DefaultImagePickerService(),
-       _currentIndex = initialAlbum.slides.isNotEmpty ? 0 : -1;
+       _currentIndex = initialAlbum.slides.isNotEmpty ? 0 : -1,
+       _pinToolColor = settingsController?.defaultPinColor ?? PinColor.yellow,
+       _pinToolSize = settingsController?.defaultPinSize ?? 1.5;
 
   final AlbumStorageService _storageService;
   final ImageProcessorService _imageProcessor;
@@ -31,6 +33,8 @@ class AlbumDetailController extends ChangeNotifier {
   bool _isSaving = false;
   bool _showCommentView = false;
   bool _isEditMode = false;
+  PinColor _pinToolColor;
+  double _pinToolSize;
   final List<int> _navigationHistory = [];
 
   /// Builds the default title of a new slide from its 1-based position.
@@ -77,6 +81,23 @@ class AlbumDetailController extends ChangeNotifier {
   Future<void> setEditMode(bool enabled) async {
     if (enabled == _isEditMode) return;
     _isEditMode = enabled;
+    notifyListeners();
+  }
+
+  PinColor get pinToolColor => _pinToolColor;
+
+  double get pinToolSize => _pinToolSize;
+
+  void setPinToolColor(PinColor color) {
+    if (color == _pinToolColor) return;
+    _pinToolColor = color;
+    notifyListeners();
+  }
+
+  void setPinToolSize(double size) {
+    final clamped = size.clamp(1.0, 3.0);
+    if (clamped == _pinToolSize) return;
+    _pinToolSize = clamped;
     notifyListeners();
   }
 

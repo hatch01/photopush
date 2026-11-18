@@ -9,6 +9,7 @@ import '../widgets/add_slide_bottom_sheet.dart';
 import '../widgets/comment_slide_view.dart';
 import '../widgets/goto_slide_bottom_sheet.dart';
 import '../widgets/photo_slide_view.dart';
+import '../widgets/pin_toolbox.dart';
 import 'reorder_slides_screen.dart';
 
 /// A custom ScrollPhysics that queries a dynamic condition to allow or block scrolling
@@ -641,6 +642,12 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
   Widget _buildBottomBar() {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
+    final slide = _controller.currentSlide;
+    final showToolbox =
+        _controller.isEditMode &&
+        slide != null &&
+        slide.isPhoto &&
+        !_controller.showCommentView;
 
     return SafeArea(
       child: Container(
@@ -653,37 +660,46 @@ class _AlbumDetailScreenState extends State<AlbumDetailScreen> {
             ),
           ),
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded),
-              tooltip: l10n.detailPrevious,
-              onPressed: _controller.slides.length > 1
-                  ? () {
-                      _pageController.previousPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                      );
-                    }
-                  : null,
-            ),
-            FilledButton.tonalIcon(
-              onPressed: _handleAddSlide,
-              icon: const Icon(Icons.add),
-              label: Text(l10n.detailAdd),
-            ),
-            IconButton(
-              icon: const Icon(Icons.arrow_forward_ios_rounded),
-              tooltip: l10n.detailNext,
-              onPressed: _controller.slides.length > 1
-                  ? () {
-                      _pageController.nextPage(
-                        duration: const Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                      );
-                    }
-                  : null,
+            if (showToolbox) ...[
+              PinToolbox(controller: _controller),
+              const SizedBox(height: 4),
+            ],
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                  tooltip: l10n.detailPrevious,
+                  onPressed: _controller.slides.length > 1
+                      ? () {
+                          _pageController.previousPage(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                          );
+                        }
+                      : null,
+                ),
+                FilledButton.tonalIcon(
+                  onPressed: _handleAddSlide,
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.detailAdd),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.arrow_forward_ios_rounded),
+                  tooltip: l10n.detailNext,
+                  onPressed: _controller.slides.length > 1
+                      ? () {
+                          _pageController.nextPage(
+                            duration: const Duration(milliseconds: 300),
+                            curve: Curves.easeInOut,
+                          );
+                        }
+                      : null,
+                ),
+              ],
             ),
           ],
         ),
