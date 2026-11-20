@@ -286,6 +286,8 @@
   "settingsPinColor": "Default color",
   "settingsPinSize": "Default size",
   "fileManagerTitle": "Storage",
+  "fileManagerAlbumsTab": "Albums",
+  "fileManagerRawTab": "All files",
   "fileManagerScanError": "Could not analyze the files: {error}",
   "@fileManagerScanError": {
     "placeholders": {
@@ -345,6 +347,45 @@
       }
     }
   },
+  "rawEmptyFolder": "This folder is empty.",
+  "rawFolderItems": "{count, plural, =1{1 item} other{{count} items}} • {size}",
+  "@rawFolderItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "rawDeleteTitle": "Delete \"{name}\"?",
+  "@rawDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rawDeleteFileBody": "This file will be permanently deleted. This cannot be undone.",
+  "rawDeleteFolderBody": "This folder and everything in it will be permanently deleted. This cannot be undone.",
+  "rawDeleted": "\"{name}\" deleted.",
+  "@rawDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rawDeleteError": "Could not delete: {error}",
+  "@rawDeleteError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "rawUp": "Parent folder",
   "sizeBytes": "{value} B",
   "@sizeBytes": {
     "placeholders": {

@@ -523,6 +523,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fileManagerTitle => 'Storage';
 
   @override
+  String get fileManagerAlbumsTab => 'Albums';
+
+  @override
+  String get fileManagerRawTab => 'All files';
+
+  @override
   String fileManagerScanError(String error) {
     return 'Could not analyze the files: $error';
   }
@@ -578,6 +584,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String fileManagerCleanError(String error) {
     return 'Could not clean the album: $error';
   }
+
+  @override
+  String get rawEmptyFolder => 'This folder is empty.';
+
+  @override
+  String rawFolderItems(int count, String size) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+    );
+    return '$_temp0 • $size';
+  }
+
+  @override
+  String rawDeleteTitle(String name) {
+    return 'Delete \"$name\"?';
+  }
+
+  @override
+  String get rawDeleteFileBody =>
+      'This file will be permanently deleted. This cannot be undone.';
+
+  @override
+  String get rawDeleteFolderBody =>
+      'This folder and everything in it will be permanently deleted. This cannot be undone.';
+
+  @override
+  String rawDeleted(String name) {
+    return '\"$name\" deleted.';
+  }
+
+  @override
+  String rawDeleteError(String error) {
+    return 'Could not delete: $error';
+  }
+
+  @override
+  String get rawUp => 'Parent folder';
 
   @override
   String sizeBytes(String value) {

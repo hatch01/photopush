@@ -15,6 +15,7 @@ class FileManagerScreen extends StatefulWidget {
 
 class _FileManagerScreenState extends State<FileManagerScreen> {
   late final AlbumStorageService _storageService;
+  final GlobalKey<_RawStorageViewState> _rawKey = GlobalKey();
 
   bool _isLoading = true;
   String? _error;
@@ -62,6 +63,11 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
     }
   }
 
+  Future<void> _refreshAll() async {
+    await _loadData();
+    await _rawKey.currentState?.reload();
+  }
+
   Future<void> _handleCleanAlbum(
     String albumName,
     AlbumDiskSpaceInfo info,
@@ -96,7 +102,7 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
       setState(() => _isLoading = true);
       try {
         await _storageService.purgeOrphanFiles(albumName);
-        await _loadData();
+        await _refreshAll();
 
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -126,22 +132,40 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.fileManagerTitle),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            tooltip: l10n.commonRefresh,
-            onPressed: _isLoading ? null : _loadData,
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.fileManagerTitle),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              tooltip: l10n.commonRefresh,
+              onPressed: _isLoading ? null : _refreshAll,
+            ),
+          ],
+          bottom: TabBar(
+            tabs: [
+              Tab(text: l10n.fileManagerAlbumsTab),
+              Tab(text: l10n.fileManagerRawTab),
+            ],
           ),
-        ],
+        ),
+        body: TabBarView(
+          children: [
+            _buildAlbumsTab(colorScheme),
+            _RawStorageView(
+              key: _rawKey,
+              storageService: _storageService,
+              onChanged: _loadData,
+            ),
+          ],
+        ),
       ),
-      body: _buildBody(colorScheme),
     );
   }
 
-  Widget _buildBody(ColorScheme colorScheme) {
+  Widget _buildAlbumsTab(ColorScheme colorScheme) {
     final l10n = context.l10n;
 
     if (_isLoading) {
@@ -261,6 +285,189 @@ class _FileManagerScreenState extends State<FileManagerScreen> {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _RawStorageView extends StatefulWidget {
+  const _RawStorageView({
+    super.key,
+    required this.storageService,
+    required this.onChanged,
+  });
+
+  final AlbumStorageService storageService;
+
+  final Future<void> Function() onChanged;
+
+  @override
+  State<_RawStorageView> createState() => _RawStorageViewState();
+}
+
+class _RawStorageViewState extends State<_RawStorageView>
+    with AutomaticKeepAliveClientMixin {
+  String _currentPath = '';
+  List<StorageEntry> _entries = const [];
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    reload();
+  }
+
+  Future<void> reload() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      final entries = await widget.storageService.listRawEntries(_currentPath);
+      if (!mounted) return;
+      setState(() {
+        _entries = entries;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = context.l10n.fileManagerScanError('$e');
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _open(String path) {
+    _currentPath = path;
+    reload();
+  }
+
+  void _goUp() {
+    final parts = _currentPath.split('/')..removeLast();
+    _open(parts.join('/'));
+  }
+
+  Future<void> _delete(StorageEntry entry) async {
+    final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.rawDeleteTitle(entry.name)),
+        content: Text(
+          entry.isDirectory ? l10n.rawDeleteFolderBody : l10n.rawDeleteFileBody,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: colorScheme.error,
+              foregroundColor: colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.commonDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await widget.storageService.deleteRawEntry(entry.relativePath);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.rawDeleted(entry.name)),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.rawDeleteError('$e')),
+          backgroundColor: Theme.of(context).colorScheme.error,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+    await reload();
+    await widget.onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Column(
+      children: [
+        ListTile(
+          dense: true,
+          leading: _currentPath.isEmpty
+              ? const Icon(Icons.home_outlined)
+              : IconButton(
+                  icon: const Icon(Icons.arrow_upward),
+                  tooltip: l10n.rawUp,
+                  onPressed: _goUp,
+                ),
+          title: Text(
+            '/$_currentPath',
+            style: const TextStyle(fontFamily: 'monospace'),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const Divider(height: 1),
+        Expanded(child: _buildList(l10n, colorScheme)),
+      ],
+    );
+  }
+
+  Widget _buildList(AppLocalizations l10n, ColorScheme colorScheme) {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_error != null) {
+      return Center(child: Text(_error!, textAlign: TextAlign.center));
+    }
+    if (_entries.isEmpty) {
+      return Center(child: Text(l10n.rawEmptyFolder));
+    }
+
+    return ListView.builder(
+      itemCount: _entries.length,
+      itemBuilder: (context, index) {
+        final entry = _entries[index];
+        final size = formatBytes(l10n, entry.sizeInBytes);
+        return ListTile(
+          leading: Icon(
+            entry.isDirectory
+                ? Icons.folder_outlined
+                : Icons.insert_drive_file_outlined,
+          ),
+          title: Text(entry.name),
+          subtitle: Text(
+            entry.isDirectory
+                ? l10n.rawFolderItems(entry.childCount, size)
+                : size,
+          ),
+          onTap: entry.isDirectory ? () => _open(entry.relativePath) : null,
+          trailing: IconButton(
+            icon: Icon(Icons.delete_outline, color: colorScheme.error),
+            tooltip: l10n.commonDelete,
+            onPressed: () => _delete(entry),
+          ),
+        );
+      },
     );
   }
 }

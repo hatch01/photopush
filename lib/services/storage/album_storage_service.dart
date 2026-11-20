@@ -534,4 +534,100 @@ class AlbumStorageService {
 
     return await getAlbumDiskSpaceInfo(albumName);
   }
+
+  /// Resolves [relativePath] under the raw browsing root and rejects any path
+  /// that would escape it.
+  ///
+  /// The root is the `albums/` folder, the only one the app owns on every
+  /// platform: on desktop the documents directory is the user's own
+  /// Documents folder and must never be listed or deleted from.
+  Future<(Directory root, String absolute)> _resolveRawPath(
+    String relativePath,
+  ) async {
+    final root = await albumsDirectory;
+    final rootPath = p.normalize(root.absolute.path);
+    final parts = p.posix.split(relativePath).where((s) => s.isNotEmpty);
+    final absolute = p.normalize(p.joinAll([rootPath, ...parts]));
+    if (absolute != rootPath && !p.isWithin(rootPath, absolute)) {
+      throw ArgumentError.value(
+        relativePath,
+        'relativePath',
+        'Path escapes the storage root',
+      );
+    }
+    return (root, absolute);
+  }
+
+  Future<List<StorageEntry>> listRawEntries([String relativePath = '']) async {
+    final (root, absolute) = await _resolveRawPath(relativePath);
+    final dir = Directory(absolute);
+    if (!dir.existsSync()) return const [];
+
+    final rootPath = p.normalize(root.absolute.path);
+    final entries = <StorageEntry>[];
+    for (final entity in dir.listSync(followLinks: false)) {
+      final rel = p.relative(entity.path, from: rootPath);
+      final relPosix = p.posix.joinAll(p.split(rel));
+      if (entity is Directory) {
+        var size = 0;
+        try {
+          for (final child in entity.listSync(
+            recursive: true,
+            followLinks: false,
+          )) {
+            if (child is File) size += child.lengthSync();
+          }
+        } on FileSystemException {
+          // Unreadable folder: report what we could count.
+        }
+        entries.add(
+          StorageEntry(
+            relativePath: relPosix,
+            name: p.basename(entity.path),
+            isDirectory: true,
+            sizeInBytes: size,
+            childCount: entity.listSync(followLinks: false).length,
+          ),
+        );
+      } else if (entity is File) {
+        entries.add(
+          StorageEntry(
+            relativePath: relPosix,
+            name: p.basename(entity.path),
+            isDirectory: false,
+            sizeInBytes: entity.lengthSync(),
+          ),
+        );
+      }
+    }
+
+    entries.sort((a, b) {
+      if (a.isDirectory != b.isDirectory) return a.isDirectory ? -1 : 1;
+      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    });
+    return entries;
+  }
+
+  /// The `albums/` root itself can never be deleted.
+  Future<void> deleteRawEntry(String relativePath) async {
+    final (root, absolute) = await _resolveRawPath(relativePath);
+    if (p.equals(absolute, p.normalize(root.absolute.path))) {
+      throw ArgumentError.value(
+        relativePath,
+        'relativePath',
+        'Cannot delete the storage root',
+      );
+    }
+    final type = FileSystemEntity.typeSync(absolute, followLinks: false);
+    switch (type) {
+      case FileSystemEntityType.directory:
+        await Directory(absolute).delete(recursive: true);
+      case FileSystemEntityType.notFound:
+        return;
+      case FileSystemEntityType.link:
+        await Link(absolute).delete();
+      default:
+        await File(absolute).delete();
+    }
+  }
 }

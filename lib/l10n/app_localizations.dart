@@ -994,6 +994,18 @@ abstract class AppLocalizations {
   /// **'Storage'**
   String get fileManagerTitle;
 
+  /// No description provided for @fileManagerAlbumsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Albums'**
+  String get fileManagerAlbumsTab;
+
+  /// No description provided for @fileManagerRawTab.
+  ///
+  /// In en, this message translates to:
+  /// **'All files'**
+  String get fileManagerRawTab;
+
   /// No description provided for @fileManagerScanError.
   ///
   /// In en, this message translates to:
@@ -1059,6 +1071,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not clean the album: {error}'**
   String fileManagerCleanError(String error);
+
+  /// No description provided for @rawEmptyFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is empty.'**
+  String get rawEmptyFolder;
+
+  /// No description provided for @rawFolderItems.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item} other{{count} items}} • {size}'**
+  String rawFolderItems(int count, String size);
+
+  /// No description provided for @rawDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"?'**
+  String rawDeleteTitle(String name);
+
+  /// No description provided for @rawDeleteFileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This file will be permanently deleted. This cannot be undone.'**
+  String get rawDeleteFileBody;
+
+  /// No description provided for @rawDeleteFolderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder and everything in it will be permanently deleted. This cannot be undone.'**
+  String get rawDeleteFolderBody;
+
+  /// No description provided for @rawDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" deleted.'**
+  String rawDeleted(String name);
+
+  /// No description provided for @rawDeleteError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete: {error}'**
+  String rawDeleteError(String error);
+
+  /// No description provided for @rawUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent folder'**
+  String get rawUp;
 
   /// No description provided for @sizeBytes.
   ///
