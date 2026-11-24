@@ -520,6 +520,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPinSize => 'Default size';
 
   @override
+  String get syncTitle => 'Remote sync';
+
+  @override
+  String get syncPrototypeBanner =>
+      'Prototype: remote sync is not available yet. This screen shows how it will work.';
+
+  @override
+  String get syncServerSection => 'S3-compatible server';
+
+  @override
+  String get syncEndpoint => 'Endpoint';
+
+  @override
+  String get syncBucket => 'Bucket';
+
+  @override
+  String get syncRegion => 'Region';
+
+  @override
+  String get syncAccessKey => 'Access key';
+
+  @override
+  String get syncSecretKey => 'Secret key';
+
+  @override
+  String get syncKeysNote =>
+      'Keys will be stored in the device keychain, never in plain text.';
+
+  @override
+  String get syncRemoteAlbums => 'Remote albums';
+
+  @override
+  String get syncNoRemoteAlbums => 'Not connected to a remote repository.';
+
+  @override
+  String get syncPush => 'Push';
+
+  @override
+  String get syncPull => 'Pull';
+
+  @override
   String get fileManagerTitle => 'Storage';
 
   @override

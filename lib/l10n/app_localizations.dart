@@ -988,6 +988,84 @@ abstract class AppLocalizations {
   /// **'Default size'**
   String get settingsPinSize;
 
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote sync'**
+  String get syncTitle;
+
+  /// No description provided for @syncPrototypeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Prototype: remote sync is not available yet. This screen shows how it will work.'**
+  String get syncPrototypeBanner;
+
+  /// No description provided for @syncServerSection.
+  ///
+  /// In en, this message translates to:
+  /// **'S3-compatible server'**
+  String get syncServerSection;
+
+  /// No description provided for @syncEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint'**
+  String get syncEndpoint;
+
+  /// No description provided for @syncBucket.
+  ///
+  /// In en, this message translates to:
+  /// **'Bucket'**
+  String get syncBucket;
+
+  /// No description provided for @syncRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get syncRegion;
+
+  /// No description provided for @syncAccessKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Access key'**
+  String get syncAccessKey;
+
+  /// No description provided for @syncSecretKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Secret key'**
+  String get syncSecretKey;
+
+  /// No description provided for @syncKeysNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys will be stored in the device keychain, never in plain text.'**
+  String get syncKeysNote;
+
+  /// No description provided for @syncRemoteAlbums.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote albums'**
+  String get syncRemoteAlbums;
+
+  /// No description provided for @syncNoRemoteAlbums.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected to a remote repository.'**
+  String get syncNoRemoteAlbums;
+
+  /// No description provided for @syncPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Push'**
+  String get syncPush;
+
+  /// No description provided for @syncPull.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull'**
+  String get syncPull;
+
   /// No description provided for @fileManagerTitle.
   ///
   /// In en, this message translates to:
