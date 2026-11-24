@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../controllers/settings_controller.dart';
 import '../../l10n/l10n.dart';
 import '../../models/models.dart';
+import 'sync_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.controller});
@@ -116,6 +117,19 @@ class SettingsScreen extends StatelessWidget {
                     DropdownMenuItem(value: 3.0, child: Text('x3.0')),
                   ],
                 ),
+              ),
+
+              const Divider(height: 32),
+
+              _SectionHeader(l10n.settingsRemote),
+              ListTile(
+                leading: const Icon(Icons.cloud_sync_outlined),
+                title: Text(l10n.settingsSync),
+                subtitle: Text(l10n.settingsSyncHelp),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const SyncScreen())),
               ),
             ],
           );

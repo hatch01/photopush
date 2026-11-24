@@ -520,6 +520,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPinSize => 'Default size';
 
   @override
+  String get settingsRemote => 'Remote';
+
+  @override
+  String get settingsSync => 'Sync with a remote repository';
+
+  @override
+  String get settingsSyncHelp => 'Prototype: S3-compatible storage';
+
+  @override
   String get syncTitle => 'Remote sync';
 
   @override

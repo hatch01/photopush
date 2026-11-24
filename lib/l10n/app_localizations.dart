@@ -988,6 +988,24 @@ abstract class AppLocalizations {
   /// **'Default size'**
   String get settingsPinSize;
 
+  /// No description provided for @settingsRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote'**
+  String get settingsRemote;
+
+  /// No description provided for @settingsSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with a remote repository'**
+  String get settingsSync;
+
+  /// No description provided for @settingsSyncHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Prototype: S3-compatible storage'**
+  String get settingsSyncHelp;
+
   /// No description provided for @syncTitle.
   ///
   /// In en, this message translates to:
